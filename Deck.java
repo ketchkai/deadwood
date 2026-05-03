@@ -1,13 +1,22 @@
 package DeadWoodBordGame;
+
 public class Deck {
     private SceneCard[] cards;
     private int topOfDeck;
 
-    public SceneCard dealCard(){
+    public Deck(SceneCard[] cards) {
+        this.cards = cards;
+    }
+
+    public SceneCard dealCard() {
         topOfDeck++;
         return cards[topOfDeck-1];
     }
-    public Deck(SceneCard[] deck){
-        cards = deck;
+
+    public void shuffle() {
+        // TODO: implement shuffle?
     }
+
+    public SceneCard[] getCards() { return cards; }
+    public void setCards(SceneCard[] cards) {this.cards = cards; }
 }

@@ -1,15 +1,14 @@
 package DeadWoodBordGame;
 
-interface View {
-    public void showBoard(Board board);
-    public void displayPlayerInfo(Player player);
-    public void displayLocations(Player[] players, int active);
-    public void displayRoleInfo(Role role);
-    public void displaySetInfo(Set set);
-    public void displayUpgradeTable(Integer[][] UpTable);
-    public void showOptions(Object[] actions);
-    public String promptAction();
-    public void showScores(Player[] players);
-    public void showMessage(String message);
-    
+public interface View {
+    void showBoard(Board board);
+    void displayPlayerInfo(Player player);
+    void displayLocations(Player[] players, int active);
+    void displayRoleInfo(Role role);
+    void displaySetInfo(Set set);
+    void displayUpgradeTable(Integer[][] upgradeTable);
+    void showOptions(Object[] options);
+    String promptAction();
+    void showScores(Player[] players);
+    void showMessage(String message);
 }

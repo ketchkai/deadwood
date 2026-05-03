@@ -2,17 +2,43 @@ package DeadWoodBordGame;
 
 import javax.swing.JFrame;
 
-public class GUIView implements View{
+public class GUIView implements View {
     private JFrame window;
-    public void showBoard(Board board){}
-    public void displayPlayerInfo(Player player){}
-    public void displayLocations(Player[] players, int active){}
-    public void displayRoleInfo(Role role){}
-    public void displaySetInfo(Set set){}
-    public void displayUpgradeTable(Integer[][] UpTable){}
-    public void showOptions(Object[] actions){}
-    public String promptAction(){return"";}
-    public void showScores(Player[] players){}
-    public void showMessage(String message){}
-    
+
+    public GUIView() {
+        this.window = new JFrame();
+        // TODO: configure window
+    }
+
+    @Override
+    public void showBoard(Board board) {}
+
+    @Override
+    public void displayPlayerInfo(Player player) {}
+
+    @Override
+    public void displayLocations(Player[] players, int active) {}
+
+    @Override
+    public void displayRoleInfo(Role role) {}
+
+    @Override
+    public void displaySetInfo(Set set) {}
+
+    @Override
+    public void displayUpgradeTable(Integer[][] upgradeTable) {}
+
+    @Override
+    public void showOptions(Object[] options) {}
+
+    @Override
+    public String promptAction() { return null; }
+
+    @Override
+    public void showScores(Player[] players) {}
+
+    @Override
+    public void showMessage(String message) {}
+
+    public JFrame getWindow() { return window; }
 }

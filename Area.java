@@ -1,10 +1,23 @@
 package DeadWoodBordGame;
 
-public abstract class Area{
-    protected String name;
-    protected Area[] adjacentAreas;
-    public abstract String getName();
-    public abstract void setName(String name);
-    public abstract boolean isAdjacent(Area toCheck);
-    public abstract Area[] getadjacentAreas();
+public abstract class Area {
+    private String name;
+    private Area[] adjacentAreas;
+    
+    public Area(String name) {
+        this.name = name;
+    }
+
+    public boolean isAdjacent(Area toCheck) {
+        if (adjacentAreas == null) return false;
+        for (Area a : adjacentAreas) {
+            if (a == toCheck) return true;
+        }
+        return false;
+    }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public Area[] getAdjacentAreas() { return adjacentAreas; }
+    public void setAdjacentAreas(Area[] adjacentAreas) { this.adjacentAreas = adjacentAreas; }
 }
