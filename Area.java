@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public abstract class Area {
     private String name;
     private Area[] adjacentAreas;

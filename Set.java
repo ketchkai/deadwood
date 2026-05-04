@@ -1,7 +1,3 @@
-package DeadWoodBordGame;
-
-import javafx.scene.Scene;
-
 public class Set extends Area {
     private SceneCard sceneCard;
     private int shotMarkers;

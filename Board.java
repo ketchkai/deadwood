@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class Board {
     private Area[] areas;
     

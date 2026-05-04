@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public interface View {
     void showBoard(Board board);
     void displayPlayerInfo(Player player);

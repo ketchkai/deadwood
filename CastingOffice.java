@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class CastingOffice extends Area {
     private Integer[][] upgradeTable;
 

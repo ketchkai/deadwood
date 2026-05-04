@@ -1,13 +1,10 @@
-package DeadWoodBordGame;
+import java.util.Scanner;
 
-import javax.swing.JFrame;
+public class CLIView implements View{
+    private Scanner scanner;
 
-public class GUIView implements View {
-    private JFrame window;
-
-    public GUIView() {
-        this.window = new JFrame();
-        // TODO: configure window
+    public CLIView() {
+        this.scanner = new Scanner(System.in);
     }
 
     @Override
@@ -40,5 +37,5 @@ public class GUIView implements View {
     @Override
     public void showMessage(String message) {}
 
-    public JFrame getWindow() { return window; }
+    public Scanner getScanner() { return scanner; }
 }

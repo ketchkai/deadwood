@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public abstract class Role {
     private final String name;
     private final int rankRequired;

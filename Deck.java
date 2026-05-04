@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class Deck {
     private SceneCard[] cards;
     private int topOfDeck;

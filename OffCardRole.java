@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class OffCardRole extends Role {
     public OffCardRole(String name, int rankRequired) {
         super(name, rankRequired);

@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class SceneCard {
     private String title;
     private int budget;

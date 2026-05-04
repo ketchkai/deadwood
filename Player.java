@@ -1,7 +1,3 @@
-package DeadWoodBordGame;
-
-import java.util.Currency;
-
 public class Player {
     private String name;
     private String dieColor;

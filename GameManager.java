@@ -1,5 +1,3 @@
-package DeadWoodBordGame;
-
 public class GameManager {
     private int currentDay;
     private int maxDays;
