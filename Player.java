@@ -7,6 +7,8 @@ public class Player {
     private Role currentRole;
     private Area location;
     private int finalScore;
+    private boolean hasMoved; 
+    //I would like to find I better way to do this but this is the first that came to mind
 
     public Player(String name, String dieColor) {
         this.name = name;
@@ -17,15 +19,66 @@ public class Player {
         this.currentRole = null;
     }
 
-    public void move(Player player, Area area) {}
+    public void move(Area area) {
+        //checking if it is valid to take the move action
+        if(!hasMoved && currentRole == null){
+            //checking if the move itself is valid
+            if(area.isAdjacent(area)){
+                location = area;
+                hasMoved = true;
+            }else{
+                throw new IllegalStateException("cannot compleate " + name + "'s move, areas are not adjacent");
+            }
+        }else{
+            throw new IllegalStateException(name + " cannot take the move action");
 
-    public void takeRole(Player player, Role role) {}
+        }
+    }
 
-    public void act(Player player) {}
+    public void takeRole(Role role) {
+        //checking if the action is do able
+        //canBeTakenBy throws the exception
+        if(currentRole == null && role.canBeTakenBy(this)){
+            currentRole = role;
+            //end the turn
+        }
+    }
 
-    public void rehearse(Player player) {}
+    public void act() {
+       //checking if the action is do able
+        if(!hasMoved && currentRole != null){
+            Set curSet = (Set)location;
+            boolean success = curSet.getSceneCard().getBudget() < Dice.roll() + currentRole.getRehearsalChips();
+            //I think this violates one of the coupling pricaples so we might need to rethink this
+            currentRole.payAct(success);
+            if(success){
+                curSet.removeShotMarker();
+            }
+            //end the turn
+        }else{
+            throw new IllegalStateException(name + " cannot take the act action");
+        }
+    }
 
-    public void upgrade(Player player, int newRank, String currency) {}
+    public void rehearse() {
+        //checking if a rehearse action is posable
+        if(!hasMoved && currentRole != null){
+            Set curSet = (Set)location;
+            //checking if they have enough chips to otomaticly succed
+            if(curSet.getSceneCard().getBudget() <= currentRole.getRehearsalChips()){
+                currentRole.addRehearsalChip();
+                //end the turn
+            }else{
+                throw new IllegalStateException(name + "must take the act action");
+            }
+        }else{
+            throw new IllegalStateException(name + " cannot take the rehearse action");
+        }
+    }
+
+    public void upgrade(int newRank, String currency) {
+        
+    }
 
     public int calculateScore() {
         return dollars + credits + 5 * rank;
