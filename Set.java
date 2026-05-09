@@ -11,11 +11,18 @@ public class Set extends Area {
         this.shotMarkers = maxShots;
     }
 
-    public void placeSceneCard(SceneCard card) {}
+    public void placeSceneCard(SceneCard card) {
+        this.sceneCard = card;
+    }
 
-    public void removeSceneCard() {}
+    public void removeSceneCard() {
+        this.sceneCard = null;
+    }
 
-    public boolean removeShotMarker() { return false; }
+    public boolean removeShotMarker() { 
+        shotMarkers--;
+        return isWrapped(); 
+    }
 
     public void resetShotMarkers() {
         this.shotMarkers = this.maxShots;
@@ -26,9 +33,7 @@ public class Set extends Area {
     }
 
     public SceneCard getSceneCard() { return sceneCard; }
-    public void setSceneCard(SceneCard sceneCard) { this.sceneCard = sceneCard; }
     public int getShotMarkers() { return shotMarkers; }
-    public void setShotMarkers(int shotMarkers) { this.shotMarkers = shotMarkers; }
     public int getMaxShots() { return maxShots; }
     public OffCardRole[] getOffCardRoles() { return offCardRoles; }
     public void setOffCardRoles(OffCardRole[] offCardRoles) { this.offCardRoles = offCardRoles; }

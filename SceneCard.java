@@ -14,6 +14,14 @@ public class SceneCard {
     public void flipFaceUp() {
         this.faceUp = true;
     }
+    public boolean isEmpty(){
+        for(Role role : onCardRoles){
+            if(role.getOccupant() != null){
+                return false;
+            }
+        }
+        return true;
+    }
 
     public String getTitle() { return title; }
     public void setTitle(String title) {this.title = title; }

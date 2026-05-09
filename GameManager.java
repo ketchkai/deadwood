@@ -1,17 +1,85 @@
+import java.util.Arrays;
+
 public class GameManager {
     private int currentDay;
     private int maxDays;
-    private Player[] players;
-    private Board board;
+    private static Player[] players;
+    private static Board board;
     private Deck deck;
 
     public void newGame(int numPlayers) {}
 
-    public void endScene(Set set) {}
+    public static void endScene(Set set){
+        payWrapBonuses(set);
+        set.removeSceneCard();
+        int count = 0;
+        for(Area location : board.getAreas()){
+            if(location instanceof Set){
+                Set toCheck = (Set)location;
+                count += (toCheck.isWrapped()? 0 : 1);
+            }
+        }
+        if(count <= 1){
+            //endDay();
+            //TODO: resalve weither we want all the methods to be static
+        }
+    }
 
-    public void payWrapBonuses(Set set) {}
+    public static void payWrapBonuses(Set set) {
+        Player[] onCardPlayers = new Player[set.getSceneCard().getOnCardRoles().length];
+        Player[] offCardPlayers = new Player[set.getOffCardRoles().length];
+        int index = 0;
+        for(Role role : set.getSceneCard().getOnCardRoles()){
+            onCardPlayers[index] = role.getOccupant();
+            index++;
+        }
+        //TODO: roles should always be stored in deceding order of rankRequired or this needs to get sorted that way
+        index = 0;
+        for(Role role : set.getOffCardRoles()){
+            offCardPlayers[index] = role.getOccupant();
+            index++;
+        }
+        //checking if there is a player on the card
+        if(set.getSceneCard().isEmpty()){
+            //if there isn't no one gets payed
+            return;
+        }
+        //rolling for card bonesses
+        int[] cardBonesses = new int[set.getSceneCard().getBudget()];
+        for(int i = 0; i < cardBonesses.length; i++){
+            cardBonesses[i] = Dice.roll();
+        }
+        Arrays.sort(cardBonesses);
+        //paying out on card bonesses
+        index = 0;
+        for(int i = cardBonesses.length - 1; i > 0 ; i--){
+            if(onCardPlayers[index] != null){
+                onCardPlayers[index].setDollars(onCardPlayers[index].getDollars() + cardBonesses[i]);
+            }
+            if(index > onCardPlayers.length - 1){
+                index++;
+            }else{
+                index = 0;
+            }
+        }
+        //payouts for the offCardPlayers
+        for(Player player : offCardPlayers){
+            if(player != null){
+                player.setDollars(player.getDollars() + player.getCurrentRole().getRankRequired());
+            }
+        }
+    }
 
-    public void endDay() {}
+    public void endDay() {
+        // the ++ increments currentDay befor making the compairisn 
+        if(++currentDay != maxDays){
+            for(Player player : players){
+                player.setLocation(board.getTrailers());
+            }
+        }else{
+            endGame();
+        }
+    }
 
     public void endGame() {}
 

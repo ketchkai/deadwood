@@ -52,7 +52,9 @@ public class Player {
             //I think this violates one of the coupling pricaples so we might need to rethink this
             currentRole.payAct(success);
             if(success){
-                curSet.removeShotMarker();
+                if(curSet.removeShotMarker()){
+                    GameManager.endScene(curSet);
+                }
             }
             //end the turn
         }else{
@@ -77,7 +79,26 @@ public class Player {
     }
 
     public void upgrade(int newRank, String currency) {
-        
+        if(location instanceof CastingOffice){
+            CastingOffice here = (CastingOffice)location;
+            //this method will check if the currency string is vailid
+            int cost = here.getCost(newRank, currency);
+            if(currency.equals("dollars")){
+                if(cost < dollars){
+                    credits -= cost;
+                    rank = newRank;
+                }
+                throw new IllegalStateException(name + " doesn't have enough dollars to upgrade");
+            }else{
+                if(cost < credits){
+                    credits -= cost;
+                    rank = newRank;
+                }
+                throw new IllegalStateException(name + " doesn't have enough credits to upgrade");
+            }
+        }else{
+            throw new IllegalStateException(name + " is not on the casting Office");
+        }
     }
 
     public int calculateScore() {

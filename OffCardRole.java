@@ -4,5 +4,10 @@ public class OffCardRole extends Role {
     }
 
     @Override
-    public void payAct(boolean success) {}
+    public void payAct(boolean success) {
+        super.getOccupant().setDollars((super.getOccupant().getDollars() + 1));
+        if(success){
+            super.getOccupant().setCredits(super.getOccupant().getCredits() + 1);
+        }
+    }
 }

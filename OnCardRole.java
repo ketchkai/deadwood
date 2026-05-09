@@ -4,5 +4,9 @@ public class OnCardRole extends Role {
     }
 
     @Override
-    public void payAct(boolean success) {}
+    public void payAct(boolean success) {
+        if(success){
+            super.getOccupant().setCredits(super.getOccupant().getCredits() + 2);
+        }
+    }
 }
