@@ -12,8 +12,7 @@ public class Board {
                 return (Trailers)area;
             }
         }
-        //this is just so it compiles
-        return new Trailers();
+        return null;
     }
     public Area[] getAreas() { return areas; }
     public void setAreas(Area[] areas) { this.areas = areas; }

@@ -104,6 +104,9 @@ public class Player {
     public int calculateScore() {
         return dollars + credits + 5 * rank;
     }
+
+    public void resetForNewDay() {}
+    public void endTurn() {}
     
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

@@ -3,6 +3,7 @@ public class SceneCard {
     private int budget;
     private OnCardRole[] onCardRoles;
     private boolean faceUp;
+    private String sceneDescription;
 
     public SceneCard(String title, int budget, OnCardRole[] onCardRoles) {
         this.title = title;
@@ -23,6 +24,8 @@ public class SceneCard {
         return true;
     }
 
+    public String getSceneDescription() { return sceneDescription; }
+    public void setSceneDescription(String sceneDescription) { this.sceneDescription = sceneDescription; }
     public String getTitle() { return title; }
     public void setTitle(String title) {this.title = title; }
     public int getBudget() { return budget; }

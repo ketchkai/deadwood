@@ -9,4 +9,10 @@ public interface View {
     String promptAction();
     void showScores(Player[] players);
     void showMessage(String message);
+    int promptPlayerCount();
+    String promptPlayerName(int i);
+    Area promptMove(Area[] choices);
+    Role promptRole(Role[] choices);
+    int promptUpgradeRank();
+    String promptCurrency();
 }

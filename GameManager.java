@@ -6,6 +6,7 @@ public class GameManager {
     private static Player[] players;
     private static Board board;
     private Deck deck;
+    private int activePlayerIndex;
 
     public void newGame(int numPlayers) {}
 
@@ -80,6 +81,14 @@ public class GameManager {
             endGame();
         }
     }
+
+    public void setupBoard() {}
+    
+    public void startDay() {}
+    
+    public Player getActivePlayer() { return null; }
+    
+    public void nextPlayer() {}
 
     public void endGame() {}
 

@@ -38,5 +38,23 @@ public class GUIView implements View {
     @Override
     public void showMessage(String message) {}
 
+    @Override
+    public int promptPlayerCount() { return 0; }
+ 
+    @Override
+    public String promptPlayerName(int i) { return null; }
+ 
+    @Override
+    public Area promptMove(Area[] choices) { return null; }
+ 
+    @Override
+    public Role promptRole(Role[] choices) { return null; }
+ 
+    @Override
+    public int promptUpgradeRank() { return 0; }
+ 
+    @Override
+    public String promptCurrency() { return null; }
+
     public JFrame getWindow() { return window; }
 }

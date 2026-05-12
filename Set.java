@@ -11,6 +11,8 @@ public class Set extends Area {
         this.shotMarkers = maxShots;
     }
 
+    public Role[] getAllRoles() { return null; }
+
     public void placeSceneCard(SceneCard card) {
         this.sceneCard = card;
     }
