@@ -14,16 +14,48 @@ public class CLIView implements View{
     public void displayPlayerInfo(Player player) {}
 
     @Override
-    public void displayLocations(Player[] players, int active) {}
+    public void displayLocations(Player[] players, int active) {
+        //this should be paired with the showBord()
+        System.out.println("player locations:");
+        for(int i = 0; i < players.length; i++){
+            System.out.println(players[i].getName() + ": " + players[i].getLocation());
+        }
+    }
 
     @Override
-    public void displayRoleInfo(Role role) {}
+    public void displayRoleInfo(Role role) {
+        System.out.println(role.getName() + ": rank required " + role.getRankRequired() + 
+        ((role.getOccupant()==null)?"not occupied": role.getOccupant().getName() + "is occupying this role"));
+    }
 
     @Override
-    public void displaySetInfo(Set set) {}
+    public void displaySetInfo(Set set) {
+        System.out.println("Info for " + set.getName() + ":");
+        System.out.println("budget: " + set.getSceneCard().getBudget());
+        System.out.println("shot markers: " + set.getShotMarkers());
+        System.out.println();
+        System.out.println("off card roles:");
+        for(Role role : set.getOffCardRoles()){
+            displayRoleInfo(role);
+        }
+        System.out.println();
+        System.out.println("on card roles:");
+        for(Role role : set.getSceneCard().getOnCardRoles()){
+            displayRoleInfo(role);
+        }
+    }
 
     @Override
-    public void displayUpgradeTable(Integer[][] upgradeTable) {}
+    public void displayUpgradeTable(Integer[][] upgradeTable) {
+        // this needs to be tested to make shure colums line up
+        System.out.println("Rank    Dolars  Credits");
+        for(int r = 0; r < upgradeTable.length; r++){
+            for(int c = 0; c < upgradeTable[r].length; c++){
+                System.out.print(upgradeTable[r][c] + "      ");
+            }
+            System.out.println();
+        }
+    }
 
     @Override
     public void showOptions(Object[] options) {}
@@ -60,7 +92,9 @@ public class CLIView implements View{
     }
 
     @Override
-    public void showMessage(String message) {}
+    public void showMessage(String message) {
+        System.out.println("message");
+    }
 
     @Override
     public int promptPlayerCount() { 
@@ -122,10 +156,22 @@ public class CLIView implements View{
      }
  
     @Override
-    public int promptUpgradeRank() { return 0; }
+    public int promptUpgradeRank() { 
+        boolean invalid = true;
+        while(invalid){
+            int rank = scanner.nextInt();
+            if(rank > 0 && rank >= 6){
+                return rank;
+            }
+            System.out.println("Sorry that is not a valid level please try again");
+        }
+        return 0;  
+    }
  
     @Override
-    public String promptCurrency() { return null; }
+    public String promptCurrency() {
+        return null; 
+    }
 
     public Scanner getScanner() { return scanner; }
 }
