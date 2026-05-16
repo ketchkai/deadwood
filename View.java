@@ -5,8 +5,7 @@ public interface View {
     void displayRoleInfo(Role role);
     void displaySetInfo(Set set);
     void displayUpgradeTable(Integer[][] upgradeTable);
-    void showOptions(Object[] options);
-    String promptAction();
+    String promptAction(String[] options);
     void showScores(Player[] players);
     void showMessage(String message);
     int promptPlayerCount();

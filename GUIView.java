@@ -27,10 +27,7 @@ public class GUIView implements View {
     public void displayUpgradeTable(Integer[][] upgradeTable) {}
 
     @Override
-    public void showOptions(Object[] options) {}
-
-    @Override
-    public String promptAction() { return null; }
+    public String promptAction(String[] actions) { return null; }
 
     @Override
     public void showScores(Player[] players) {}

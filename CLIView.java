@@ -11,14 +11,27 @@ public class CLIView implements View{
     public void showBoard(Board board) {}
 
     @Override
-    public void displayPlayerInfo(Player player) {}
+    public void displayPlayerInfo(Player player) {
+        System.out.print(player.getName() + "is rank " + player.getRank() + " and has " + player.getDollars());
+        System.out.print(" dollars and " + player.getCredits() + " credits");
+        System.out.println();
+        System.out.print(player.getName() + " is in the " + player.getLocation().getName());
+        if(player.getCurrentRole() != null){
+            System.out.print("and playing " + player.getCurrentRole().getName());
+        }
+        System.out.println();
+    }
 
     @Override
     public void displayLocations(Player[] players, int active) {
         //this should be paired with the showBord()
         System.out.println("player locations:");
         for(int i = 0; i < players.length; i++){
-            System.out.println(players[i].getName() + ": " + players[i].getLocation());
+            if(i == active){
+                System.out.println("A: " + players[i].getName() + ": " + players[i].getLocation());
+            }else{
+                System.out.println(players[i].getName() + ": " + players[i].getLocation());
+            }
         }
     }
 
@@ -57,13 +70,22 @@ public class CLIView implements View{
         }
     }
 
-    @Override
-    public void showOptions(Object[] options) {}
 
     @Override
-    public String promptAction() { 
+    public String promptAction(String[] actions) { 
         
-        return scanner.nextLine(); 
+        boolean invalid = true;
+        while(invalid){
+            String action = scanner.nextLine();
+            for(String choice : actions){
+                if(choice.equalsIgnoreCase(action.trim())){
+                    invalid = false;
+                    return action;
+                }
+            }
+            System.out.println("Sorry that is not a valid action try again");
+        }
+        return null; 
     }
 
     @Override
@@ -137,7 +159,7 @@ public class CLIView implements View{
  
     @Override
     public Role promptRole(Role[] choices) { 
-        System.out.println("the avalible spaces are:");
+        System.out.println("the avalible roles are:");
         for(Role choice: choices){
             System.out.println(choice.getName());
         }
@@ -161,6 +183,7 @@ public class CLIView implements View{
         while(invalid){
             int rank = scanner.nextInt();
             if(rank > 0 && rank >= 6){
+                invalid = false;
                 return rank;
             }
             System.out.println("Sorry that is not a valid level please try again");
@@ -170,6 +193,15 @@ public class CLIView implements View{
  
     @Override
     public String promptCurrency() {
+        boolean invalid = true;
+        while(invalid){
+            String currency = scanner.nextLine();
+            if(currency.equalsIgnoreCase("dollar") || currency.equalsIgnoreCase("Credit")){
+                invalid = false;
+                return currency;
+            }
+            System.out.println("Sorry that is not a valid curency type try again");
+        }
         return null; 
     }
 
