@@ -61,7 +61,7 @@ public class CLIView implements View{
     @Override
     public void displayUpgradeTable(Integer[][] upgradeTable) {
         // this needs to be tested to make shure colums line up
-        System.out.println("Rank    Dolars  Credits");
+        System.out.println("Rank    Dollars  Credits");
         for(int r = 0; r < upgradeTable.length; r++){
             for(int c = 0; c < upgradeTable[r].length; c++){
                 System.out.print(upgradeTable[r][c] + "      ");
@@ -90,50 +90,54 @@ public class CLIView implements View{
 
     @Override
     public void showScores(Player[] players) {
-        //sorting players by their final score
-        for(int i = 1; i < players.length; i++){
-            for(int c = i-1; c >= 0; c--){
-                if(players[i].getFinalScore() > players[c].getFinalScore()){
-                    //swap
-                    Player temp = players[i];
-                    players[i] = players[c];
+        // insertion sort, descending by finalScore
+        for (int i = 1; i < players.length; i++) {
+            for (int c = i - 1; c >= 0; c--) {
+                if (players[c + 1].getFinalScore() > players[c].getFinalScore()) {
+                    Player temp = players[c + 1];
+                    players[c + 1] = players[c];
                     players[c] = temp;
-                }else{
+                } else {
                     break;
                 }
             }
         }
 
-        //printing out placeing 
-        System.out.println("The winner is... " + players[0].getName() + " with a score of " + players[0].getFinalScore());
-        System.out.println("Second place goes to " + players[1].getName() + " with a score of " + players[0].getFinalScore());
-        System.out.println("The rest of the scores are as fallows");
-        for(int i = 2; i < players.length; i++){
-            System.out.println(players[i].getName() + ": " + players[i].getFinalScore());
+        System.out.println("The winner is... " + players[0].getName() + " with a score of " + players[0].getFinalScore() + "!");
+        if (players.length > 1) {
+            System.out.println("Second place goes to " + players[1].getName() + " with a score of " + players[1].getFinalScore());
+        }
+        if (players.length > 2) {
+            System.out.println("The rest of the scores are as follows:");
+            for (int i = 2; i < players.length; i++) {
+                System.out.println("  " + players[i].getName() + ": " + players[i].getFinalScore());
+            }
         }
     }
 
     @Override
     public void showMessage(String message) {
-        System.out.println("message");
+        System.out.println(message);
     }
 
     @Override
-    public int promptPlayerCount() { 
-        boolean invalid = true;
-        while(invalid){
-            int count = scanner.nextInt();
-            if(count >= 2 && count >= 8){
-                return count;
+    public int promptPlayerCount() {
+        while (true) {
+            System.out.print("How many players? (2-8): ");
+            try {
+                int count = Integer.parseInt(scanner.nextLine().trim());
+                if (count >= 2 && count <= 8) {
+                    return count;
+                }
+            } catch (NumberFormatException e) {
+                // fall through to retry message
             }
-            System.out.println("Sorry that is not a valid player count please try again");
+            System.out.println("Sorry, that is not a valid player count. Please try again.");
         }
-        return 0; 
     }
  
     @Override
-    public String promptPlayerName(int i) { 
-        //what is the int for?
+    public String promptPlayerName(int i) {
         return scanner.nextLine(); 
     }
  
@@ -178,17 +182,19 @@ public class CLIView implements View{
      }
  
     @Override
-    public int promptUpgradeRank() { 
-        boolean invalid = true;
-        while(invalid){
-            int rank = scanner.nextInt();
-            if(rank > 0 && rank >= 6){
-                invalid = false;
-                return rank;
+    public int promptUpgradeRank() {
+        while (true) {
+            System.out.print("Upgrade to which rank? (2-6): ");
+            try {
+                int rank = Integer.parseInt(scanner.nextLine().trim());
+                if (rank >= 2 && rank <= 6) {
+                    return rank;
+                }
+            } catch (NumberFormatException e) {
+                // fall through
             }
-            System.out.println("Sorry that is not a valid level please try again");
+            System.out.println("Sorry, that is not a valid rank. Please try again.");
         }
-        return 0;  
     }
  
     @Override

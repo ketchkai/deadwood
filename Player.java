@@ -23,11 +23,11 @@ public class Player {
         //checking if it is valid to take the move action
         if(!hasMoved && currentRole == null){
             //checking if the move itself is valid
-            if(area.isAdjacent(area)){
+            if(location.isAdjacent(area)){
                 location = area;
                 hasMoved = true;
             }else{
-                throw new IllegalStateException("cannot compleate " + name + "'s move, areas are not adjacent");
+                throw new IllegalStateException("cannot complete " + name + "'s move, areas are not adjacent");
             }
         }else{
             throw new IllegalStateException(name + " cannot take the move action");

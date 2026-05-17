@@ -11,7 +11,14 @@ public class Set extends Area {
         this.offCardRoles = offCardRoles;
     }
 
-    public Role[] getAllRoles() { return null; }
+    public Role[] getAllRoles() {
+        OnCardRole[] onCard = (sceneCard == null) ? new OnCardRole[0] : sceneCard.getOnCardRoles();
+        OffCardRole[] offCard = (offCardRoles == null) ? new OffCardRole[0] : offCardRoles;
+        Role[] all = new Role[onCard.length + offCard.length];
+        System.arraycopy(onCard, 0, all, 0, onCard.length);
+        System.arraycopy(offCard, 0, all, onCard.length, offCard.length);
+        return all;
+    }
 
     public void placeSceneCard(SceneCard card) {
         this.sceneCard = card;
