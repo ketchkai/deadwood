@@ -24,7 +24,19 @@ public class Controller {
             switch (action.trim().toLowerCase()) {
                 case "act":
                     view.showMessage("you chose to act");
-                    activePlayer.act();
+                    try {
+                        ActResult result = activePlayer.act();
+                        view.showMessage(activePlayer.getName() + " rolled " + result.getRollValue()
+                            + " (total with chips: " + result.getTotalWithChips()
+                            + ", budget: " + result.getBudget() + ") — "
+                            + (result.isSuccess() ? "SUCCESS" : "FAIL"));
+                        if (result.isSceneWrapped()) {
+                            view.showMessage("That was the last shot! Scene wraps.");
+                            GameManager.endScene((Set) activePlayer.getLocation());
+                        }
+                    } catch (IllegalStateException e) {
+                        view.showMessage(e.getMessage());
+                    }
                     break;
                 case "move":
                     view.showMessage("you chose to move");

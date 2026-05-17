@@ -7,8 +7,7 @@ public class Player {
     private Role currentRole;
     private Area location;
     private int finalScore;
-    private boolean hasMoved; 
-    //I would like to find I better way to do this but this is the first that came to mind
+    private boolean hasMoved;
 
     public Player(String name, String dieColor) {
         this.name = name;
@@ -36,77 +35,106 @@ public class Player {
     }
 
     public void takeRole(Role role) {
-        //checking if the action is do able
-        //canBeTakenBy throws the exception
-        if(currentRole == null && role.canBeTakenBy(this)){
-            currentRole = role;
-            //end the turn
+        if (currentRole != null) {
+            throw new IllegalStateException(name + " is already working on a role");
         }
+        if (!role.canBeTakenBy(this)) {
+            throw new IllegalStateException(name + " cannot take that role "
+                + "(rank required: " + role.getRankRequired() + ", current rank: " + rank + ")");
+        }
+        role.assign(this);   // tell the role it's occupied
+        currentRole = role;  // tell the player they're on it
     }
 
-    public void act() {
-       //checking if the action is do able
-        if(!hasMoved && currentRole != null){
-            Set curSet = (Set)location;
-            boolean success = curSet.getSceneCard().getBudget() < Dice.roll() + currentRole.getRehearsalChips();
-            //I think this violates one of the coupling pricaples so we might need to rethink this
-            currentRole.payAct(success);
-            if(success){
-                if(curSet.removeShotMarker()){
-                    GameManager.endScene(curSet);
-                }
-            }
-            //end the turn
-        }else{
+    public ActResult act() {
+        // precondition: must be on a role, must not have already moved this turn
+        if (hasMoved || currentRole == null) {
             throw new IllegalStateException(name + " cannot take the act action");
         }
+        if (!(location instanceof Set)) {
+            // defensive: should never happen if currentRole != null
+            throw new IllegalStateException(name + " is not on a set");
+        }
+
+        Set curSet = (Set) location;
+        int budget = curSet.getSceneCard().getBudget();
+        int roll = Dice.roll();
+        int total = roll + currentRole.getRehearsalChips();
+        boolean success = total >= budget;
+
+        currentRole.payAct(success);
+
+        boolean shotRemoved = false;
+        boolean sceneWrapped = false;
+        if (success) {
+            shotRemoved = true;
+            sceneWrapped = curSet.removeShotMarker();
+            // scene wrap (payWrapBonuses, removeSceneCard) is handled by Controller via GameManager.endScene(set)
+            // Player stays decoupled from GameManager
+        }
+        return new ActResult(success, roll, total, budget, shotRemoved, sceneWrapped);
     }
 
     public void rehearse() {
-        //checking if a rehearse action is posable
-        if(!hasMoved && currentRole != null){
-            Set curSet = (Set)location;
-            //checking if they have enough chips to otomaticly succed
-            if(curSet.getSceneCard().getBudget() <= currentRole.getRehearsalChips()){
-                currentRole.addRehearsalChip();
-                //end the turn
-            }else{
-                throw new IllegalStateException(name + "must take the act action");
-            }
-        }else{
+        if (hasMoved || currentRole == null) {
             throw new IllegalStateException(name + " cannot take the rehearse action");
         }
+        if (!(location instanceof Set)) {
+            throw new IllegalStateException(name + " is not on a set");
+        }
+        Set curSet = (Set) location;
+        int budget = curSet.getSceneCard().getBudget();
+        // guaranteed success = lowest possible roll (1) + chips >= budget
+        // chips >= budget - 1. at that point, no point rehearsing more
+        if (currentRole.getRehearsalChips() >= budget - 1) {
+            throw new IllegalStateException(name + " already has guaranteed success — must act");
+        }
+        currentRole.addRehearsalChip();
     }
 
     public void upgrade(int newRank, String currency) {
-        if(location instanceof CastingOffice){
-            CastingOffice here = (CastingOffice)location;
-            //this method will check if the currency string is vailid
-            int cost = here.getCost(newRank, currency);
-            if(currency.equals("dollars")){
-                if(cost < dollars){
-                    credits -= cost;
-                    rank = newRank;
-                }
+        if (!(location instanceof CastingOffice)) {
+            throw new IllegalStateException(name + " is not at the Casting Office");
+        }
+        if (newRank <= rank) {
+            throw new IllegalStateException("Cannot upgrade to rank " + newRank
+                + " — must be higher than current rank " + rank);
+        }
+        CastingOffice here = (CastingOffice) location;
+        int cost = here.getCost(newRank, currency); // throws if currency invalid or rank out of range
+
+        if (currency.equalsIgnoreCase("dollar") || currency.equalsIgnoreCase("dollars")) {
+            if (cost > dollars) {
                 throw new IllegalStateException(name + " doesn't have enough dollars to upgrade");
-            }else{
-                if(cost < credits){
-                    credits -= cost;
-                    rank = newRank;
-                }
+            }
+            dollars -= cost;
+        } else {
+            if (cost > credits) {
                 throw new IllegalStateException(name + " doesn't have enough credits to upgrade");
             }
-        }else{
-            throw new IllegalStateException(name + " is not on the casting Office");
+            credits -= cost;
         }
+        rank = newRank;
     }
 
     public int calculateScore() {
         return dollars + credits + 5 * rank;
     }
 
-    public void resetForNewDay() {}
-    public void endTurn() {}
+    // called by Controller when player explicitly ends their turn, resets per-turn state
+    public void endTurn() {
+        hasMoved = false;
+    }
+
+    // called by GameManager at start of new day
+    public void resetForNewDay() {
+        if (currentRole != null) {
+            currentRole.clearRehearsalChips();
+            currentRole.vacate();
+            currentRole = null;
+        }
+        hasMoved = false;
+    }
     
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
