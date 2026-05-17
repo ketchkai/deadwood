@@ -121,18 +121,20 @@ public class Player {
         return dollars + credits + 5 * rank;
     }
 
-    // called by Controller when player explicitly ends their turn, resets per-turn state
-    public void endTurn() {
-        hasMoved = false;
-    }
-
-    // called by GameManager at start of new day
-    public void resetForNewDay() {
+    public void dropCurrentRole() {
         if (currentRole != null) {
             currentRole.clearRehearsalChips();
             currentRole.vacate();
             currentRole = null;
         }
+    }
+
+    public void endTurn() {
+        hasMoved = false;
+    }
+
+    public void resetForNewDay() {
+        dropCurrentRole();
         hasMoved = false;
     }
     

@@ -1,5 +1,3 @@
-import java.util.Arrays;
-
 public class GameManager {
     private int currentDay;
     private int maxDays;
@@ -10,64 +8,98 @@ public class GameManager {
 
     public void newGame(int numPlayers) {}
 
-    public void endScene(Set set){
+    public void endScene(Set set) {
         payWrapBonuses(set);
+        clearRolesOnSet(set);
         set.removeSceneCard();
-        int count = 0;
-        for(Area location : board.getAreas()){
-            if(location instanceof Set){
-                Set toCheck = (Set)location;
-                count += (toCheck.isWrapped()? 0 : 1);
-            }
-        }
-        if(count <= 1){
-            //endDay();  TODO
+        if (countUnwrappedScenes() <= 1) {
+            endDay();
         }
     }
 
+    private void clearRolesOnSet(Set set) {
+        SceneCard card = set.getSceneCard();
+        if (card != null) {
+            for (OnCardRole role : card.getOnCardRoles()) {
+                Player occupant = role.getOccupant();
+                if (occupant != null) occupant.dropCurrentRole();
+            }
+        }
+        for (OffCardRole role : set.getOffCardRoles()) {
+            Player occupant = role.getOccupant();
+            if (occupant != null) occupant.dropCurrentRole();
+        }
+    }
+
+    private int countUnwrappedScenes() {
+        int count = 0;
+        for (Set s : board.getSets()) {
+            if (!s.isWrapped()) count++;
+        }
+        return count;
+    }
+
     public void payWrapBonuses(Set set) {
-        Player[] onCardPlayers = new Player[set.getSceneCard().getOnCardRoles().length];
-        Player[] offCardPlayers = new Player[set.getOffCardRoles().length];
-        int index = 0;
-        for(Role role : set.getSceneCard().getOnCardRoles()){
-            onCardPlayers[index] = role.getOccupant();
-            index++;
-        }
-        //TODO: roles should always be stored in deceding order of rankRequired or this needs to get sorted that way
-        index = 0;
-        for(Role role : set.getOffCardRoles()){
-            offCardPlayers[index] = role.getOccupant();
-            index++;
-        }
-        //checking if there is a player on the card
-        if(set.getSceneCard().isEmpty()){
-            //if there isn't no one gets payed
+        SceneCard card = set.getSceneCard();
+        if (card == null || card.isEmpty()) {
+            // no on-card players means no bonuses for anyone
             return;
         }
-        //rolling for card bonesses
-        int[] cardBonesses = new int[set.getSceneCard().getBudget()];
-        for(int i = 0; i < cardBonesses.length; i++){
-            cardBonesses[i] = Dice.roll();
+        payOnCardBonuses(card);
+        payOffCardBonuses(set.getOffCardRoles());
+    }
+
+    private void payOnCardBonuses(SceneCard card) {
+        OnCardRole[] roles = sortRolesByRankDescending(card.getOnCardRoles());
+        int[] dice = rollSortedDescending(card.getBudget());
+        // cyclical distribution: dice[i] is assigned to roles[i % roles.length]
+        int[] perRoleTotals = new int[roles.length];
+        for (int i = 0; i < dice.length; i++) {
+            perRoleTotals[i % roles.length] += dice[i];
         }
-        Arrays.sort(cardBonesses);
-        //paying out on card bonesses
-        index = 0;
-        for(int i = cardBonesses.length - 1; i > 0 ; i--){
-            if(onCardPlayers[index] != null){
-                onCardPlayers[index].setDollars(onCardPlayers[index].getDollars() + cardBonesses[i]);
-            }
-            if(index > onCardPlayers.length - 1){
-                index++;
-            }else{
-                index = 0;
-            }
-        }
-        //payouts for the offCardPlayers
-        for(Player player : offCardPlayers){
-            if(player != null){
-                player.setDollars(player.getDollars() + player.getCurrentRole().getRankRequired());
+        for (int i = 0; i < roles.length; i++) {
+            Player occupant = roles[i].getOccupant();
+            if (occupant != null) {
+                occupant.setDollars(occupant.getDollars() + perRoleTotals[i]);
             }
         }
+    }
+
+    private void payOffCardBonuses(OffCardRole[] offCardRoles) {
+        for (OffCardRole role : offCardRoles) {
+            Player occupant = role.getOccupant();
+            if (occupant != null) {
+                occupant.setDollars(occupant.getDollars() + role.getRankRequired());
+            }
+        }
+    }
+
+    // roll N dice and return them sorted descending
+    private int[] rollSortedDescending(int n) {
+        int[] dice = new int[n];
+        for (int i = 0; i < n; i++) dice[i] = Dice.roll();
+        // sort ascending then reverse
+        java.util.Arrays.sort(dice);
+        for (int i = 0, j = n - 1; i < j; i++, j--) {
+            int tmp = dice[i]; dice[i] = dice[j]; dice[j] = tmp;
+        }
+        return dice;
+    }
+
+    // return a new array of the roles sorted by rankRequired descending
+    private OnCardRole[] sortRolesByRankDescending(OnCardRole[] roles) {
+        OnCardRole[] sorted = roles.clone();
+        // simple insertion sort
+        for (int i = 1; i < sorted.length; i++) {
+            OnCardRole key = sorted[i];
+            int j = i - 1;
+            while (j >= 0 && sorted[j].getRankRequired() < key.getRankRequired()) {
+                sorted[j + 1] = sorted[j];
+                j--;
+            }
+            sorted[j + 1] = key;
+        }
+        return sorted;
     }
 
     public void endDay() {
