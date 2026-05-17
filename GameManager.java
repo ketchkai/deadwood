@@ -3,14 +3,14 @@ import java.util.Arrays;
 public class GameManager {
     private int currentDay;
     private int maxDays;
-    private static Player[] players;
-    private static Board board;
+    private Player[] players;
+    private Board board;
     private Deck deck;
     private int activePlayerIndex;
 
     public void newGame(int numPlayers) {}
 
-    public static void endScene(Set set){
+    public void endScene(Set set){
         payWrapBonuses(set);
         set.removeSceneCard();
         int count = 0;
@@ -21,12 +21,11 @@ public class GameManager {
             }
         }
         if(count <= 1){
-            //endDay();
-            //TODO: resalve weither we want all the methods to be static
+            //endDay();  TODO
         }
     }
 
-    public static void payWrapBonuses(Set set) {
+    public void payWrapBonuses(Set set) {
         Player[] onCardPlayers = new Player[set.getSceneCard().getOnCardRoles().length];
         Player[] offCardPlayers = new Player[set.getOffCardRoles().length];
         int index = 0;
@@ -86,9 +85,15 @@ public class GameManager {
     
     public void startDay() {}
     
-    public Player getActivePlayer() { return null; }
-    
-    public void nextPlayer() {}
+    public Player getActivePlayer() {
+        if (players == null || players.length == 0) return null;
+        return players[activePlayerIndex];
+    }
+
+    public void nextPlayer() {
+        if (players == null || players.length == 0) return;
+        activePlayerIndex = (activePlayerIndex + 1) % players.length;
+    }
 
     public void endGame() {}
 

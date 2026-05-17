@@ -2,9 +2,13 @@ public class Controller {
     private GameManager gameManager;
     private View view;
     private ActionParser parser;
-    private Player activePlayer;
-    private boolean gameRunning;  // for the run loop; flips false on END_GAME
-    private boolean turnOver;     // set true when player ends their turn
+    private boolean gameRunning;   // controls the runGame() main loop
+    private boolean turnOver;      // set true when current player's turn ends
+
+    // actions that are always legal regardless of location or player state
+    private static final java.util.Set<Action> ALWAYS_AVAILABLE = java.util.EnumSet.of(
+        Action.WHO, Action.PLAYERS, Action.BOARD, Action.END_TURN, Action.END_GAME, Action.HELP
+    );
 
     public static void main(String[] args) {
         GameManager gameManager = new GameManager();
@@ -34,22 +38,22 @@ public class Controller {
             view.showMessage("Unknown command. Type 'help' for available actions.");
             return;
         }
-        // always available actions can skip the legality check
-        if (!ALWAYS_AVAILABLE.contains(action) && !getLegalActions(activePlayer).contains(action)) {
+        Player active = gameManager.getActivePlayer();
+        if (!ALWAYS_AVAILABLE.contains(action) && !getLegalActions(active).contains(action)) {
             view.showMessage("That action isn't available right now. Type 'help' to see options.");
             return;
         }
         try {
             switch (action) {
-                case WHO:       view.displayPlayerInfo(activePlayer); break;
+                case WHO:       view.displayPlayerInfo(active); break;
                 case PLAYERS:   displayAllPlayers(); break;
                 case BOARD:     view.showBoard(gameManager.getBoard()); break;
-                case MOVE:      doMove(); break;
-                case WORK:      doWork(); break;
-                case ACT:       doAct(); break;
-                case REHEARSE:  doRehearse(); break;
-                case UPGRADE:   doUpgrade(); break;
-                case END_TURN:  doEndTurn(); break;
+                case MOVE:      doMove(active); break;
+                case WORK:      doWork(active); break;
+                case ACT:       doAct(active); break;
+                case REHEARSE:  doRehearse(active); break;
+                case UPGRADE:   doUpgrade(active); break;
+                case END_TURN:  doEndTurn(active); break;
                 case END_GAME:
                     gameRunning = false;
                     turnOver = true;
@@ -63,11 +67,6 @@ public class Controller {
             view.showMessage(e.getMessage());
         }
     }
-
-    // actions that are always legal
-    private static final java.util.Set<Action> ALWAYS_AVAILABLE = java.util.EnumSet.of(
-        Action.WHO, Action.PLAYERS, Action.BOARD, Action.END_TURN, Action.END_GAME, Action.HELP
-    );
 
     // compose legal action set for given player
     java.util.Set<Action> getLegalActions(Player player) {
@@ -90,9 +89,10 @@ public class Controller {
 
     private void displayAllPlayers() {
         Player[] players = gameManager.getPlayers();
+        Player active = gameManager.getActivePlayer();
         int activeIdx = -1;
         for (int i = 0; i < players.length; i++) {
-            if (players[i] == activePlayer) {
+            if (players[i] == active) {
                 activeIdx = i;
                 break;
             }
@@ -100,72 +100,65 @@ public class Controller {
         view.displayLocations(players, activeIdx);
     }
 
-    private void doMove() {
-        Area[] adjacent = activePlayer.getLocation().getAdjacentAreas();
+    private void doMove(Player active) {
+        Area[] adjacent = active.getLocation().getAdjacentAreas();
         Area destination = view.promptMove(adjacent);
         if (destination == null) return;
-        Area source = activePlayer.getLocation();
-        activePlayer.move(destination);
-        view.showMessage(activePlayer.getName() + " moved from "
-            + source.getName() + " to " + destination.getName() + ".");
-        String arrivalMsg = destination.onPlayerArrival(activePlayer);
+        Area source = active.getLocation();
+        active.move(destination);
+        view.showMessage(active.getName() + " moved from " + source.getName() + " to " + destination.getName() + ".");
+        String arrivalMsg = destination.onPlayerArrival(active);
         if (arrivalMsg != null) {
             view.showMessage(arrivalMsg);
         }
     }
 
-    private void doWork() {
-        if (!(activePlayer.getLocation() instanceof Set)) {
+    private void doWork(Player active) {
+        if (!(active.getLocation() instanceof Set)) {
             throw new IllegalStateException("You are not on a set.");
         }
-        Set here = (Set) activePlayer.getLocation();
+        Set here = (Set) active.getLocation();
         view.displaySetInfo(here);
-        Role[] available = filterTakeableRoles(here.getAllRoles(), activePlayer);
+        Role[] available = filterTakeableRoles(here.getAllRoles(), active);
         if (available.length == 0) {
             view.showMessage("No roles available for your rank.");
             return;
         }
         Role chosen = view.promptRole(available);
         if (chosen == null) return;
-        activePlayer.takeRole(chosen);
-        view.showMessage(activePlayer.getName() + " is now playing " + chosen.getName() + ".");
+        active.takeRole(chosen);
+        view.showMessage(active.getName() + " is now playing " + chosen.getName() + ".");
     }
 
-    private void doAct() {
-        ActResult result = activePlayer.act();
-        view.showMessage(activePlayer.getName() + " rolled " + result.getRollValue()
-            + " (total with chips: " + result.getTotalWithChips()
-            + ", budget needed: " + result.getBudget() + ") — "
-            + (result.isSuccess() ? "SUCCESS" : "FAIL"));
+    private void doAct(Player active) {
+        ActResult result = active.act();
+        view.showMessage(active.getName() + " rolled " + result.getRollValue() + " (total with chips: " + result.getTotalWithChips() + ", budget needed: " + result.getBudget() + ") — " + (result.isSuccess() ? "SUCCESS" : "FAIL"));
         if (result.isSceneWrapped()) {
             view.showMessage("That was the last shot! Scene wraps.");
-            GameManager.endScene((Set) activePlayer.getLocation());
+            gameManager.endScene((Set) active.getLocation());
         }
     }
 
-    private void doRehearse() {
-        activePlayer.rehearse();
-        view.showMessage(activePlayer.getName() + " rehearsed. Chips now: "
-            + activePlayer.getCurrentRole().getRehearsalChips());
+    private void doRehearse(Player active) {
+        active.rehearse();
+        view.showMessage(active.getName() + " rehearsed. Chips now: " + active.getCurrentRole().getRehearsalChips());
     }
 
-    private void doUpgrade() {
-        if (!(activePlayer.getLocation() instanceof CastingOffice)) {
+    private void doUpgrade(Player active) {
+        if (!(active.getLocation() instanceof CastingOffice)) {
             throw new IllegalStateException("You are not at the Casting Office.");
         }
-        CastingOffice office = (CastingOffice) activePlayer.getLocation();
+        CastingOffice office = (CastingOffice) active.getLocation();
         view.displayUpgradeTable(office.getUpgradeTable());
-        view.showMessage("Your current rank: " + activePlayer.getRank()
-            + "  |  Dollars: $" + activePlayer.getDollars()
-            + "  |  Credits: " + activePlayer.getCredits());
+        view.showMessage("Your current rank: " + active.getRank() + "  |  Dollars: $" + active.getDollars() + "  |  Credits: " + active.getCredits());
         int targetRank = view.promptUpgradeRank();
         String currency = view.promptCurrency();
-        activePlayer.upgrade(targetRank, currency);
-        view.showMessage(activePlayer.getName() + " is now rank " + targetRank + "!");
+        active.upgrade(targetRank, currency);
+        view.showMessage(active.getName() + " is now rank " + targetRank + "!");
     }
 
-    private void doEndTurn() {
-        activePlayer.endTurn();
+    private void doEndTurn(Player active) {
+        active.endTurn();
         turnOver = true;
     }
 
@@ -201,10 +194,15 @@ public class Controller {
     }
 
     public void nextTurn() {
-        view.showMessage(gameManager.getActivePlayer().getName() + "'s turn is over.");
+        Player prev = gameManager.getActivePlayer();
+        if (prev != null) {
+            view.showMessage(prev.getName() + "'s turn is over.");
+        }
         gameManager.nextPlayer();
-        activePlayer = gameManager.getActivePlayer();
-        view.showMessage("It is now " + activePlayer.getName() + "'s turn.");
+        Player next = gameManager.getActivePlayer();
+        if (next != null) {
+            view.showMessage("It is now " + next.getName() + "'s turn.");
+        }
     }
 
     public void endGame() {
@@ -214,8 +212,7 @@ public class Controller {
 
     public GameManager getGameManager() { return gameManager; }
     public View getView() { return view; }
-    public Player getActivePlayer() { return activePlayer; }
-    public void setActivePlayer(Player activePlayer) { this.activePlayer = activePlayer; }
+    public Player getActivePlayer() { return gameManager.getActivePlayer(); }
     public boolean isGameRunning() { return gameRunning; }
     public boolean isTurnOver() { return turnOver; }
     public void setTurnOver(boolean turnOver) { this.turnOver = turnOver; }
