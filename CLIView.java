@@ -18,8 +18,7 @@ public class CLIView implements View{
                 if (card == null) {
                     status = "  [wrapped]";
                 } else if (card.isFaceUp()) {
-                    status = "  [" + card.getTitle() + ", $" + card.getBudget()
-                        + "M, " + set.getShotMarkers() + " shots left]";
+                    status = "  [" + card.getTitle() + ", $" + card.getBudget() + "M, " + set.getShotMarkers() + " shots left]";
                 } else {
                     status = "  [scene face down, " + set.getShotMarkers() + " shots]";
                 }
@@ -31,15 +30,11 @@ public class CLIView implements View{
     @Override
     public void displayPlayerInfo(Player player) {
         System.out.println("--- " + player.getName() + " ---");
-        System.out.println("  Rank: " + player.getRank()
-            + "  |  Dollars: $" + player.getDollars()
-            + "  |  Credits: " + player.getCredits());
+        System.out.println("  Rank: " + player.getRank() + "  |  Dollars: $" + player.getDollars() + "  |  Credits: " + player.getCredits());
         System.out.println("  Location: " + player.getLocation().getName());
         if (player.getCurrentRole() != null) {
             Role r = player.getCurrentRole();
-            System.out.println("  Currently playing: " + r.getName()
-                + " (rank " + r.getRankRequired() + ")"
-                + "  |  Rehearsal chips: " + r.getRehearsalChips());
+            System.out.println("  Currently playing: " + r.getName() + " (rank " + r.getRankRequired() + ")" + "  |  Rehearsal chips: " + r.getRehearsalChips());
         }
     }
 
@@ -48,25 +43,17 @@ public class CLIView implements View{
         System.out.println("--- Player Locations ---");
         for (int i = 0; i < players.length; i++) {
             String marker = (i == active) ? "* " : "  ";
-            String roleInfo = (players[i].getCurrentRole() != null)
-                ? " [on role: " + players[i].getCurrentRole().getName() + "]"
-                : "";
-            System.out.println(marker + players[i].getName()
-                + " (rank " + players[i].getRank() + ")"
-                + " — " + players[i].getLocation().getName()
-                + roleInfo);
+            String roleInfo = (players[i].getCurrentRole() != null) ? " [on role: " + players[i].getCurrentRole().getName() + "]" : "";
+            System.out.println(marker + players[i].getName() + " (rank " + players[i].getRank() + ")" + " — " + players[i].getLocation().getName() + roleInfo);
         }
         System.out.println("(* = active player)");
     }
 
     @Override
     public void displayRoleInfo(Role role) {
-        String type = (role instanceof OnCardRole) ? "[on-card]" : "[off-card]";
-        String occupancy = (role.getOccupant() == null)
-            ? "available"
-            : "occupied by " + role.getOccupant().getName();
-        System.out.println("  " + type + " " + role.getName()
-            + " (rank " + role.getRankRequired() + ") — " + occupancy);
+        String type = "[" + role.getRoleType() + "]";
+        String occupancy = (role.getOccupant() == null) ? "available" : "occupied by " + role.getOccupant().getName();
+        System.out.println("  " + type + " " + role.getName() + " (rank " + role.getRankRequired() + ") — " + occupancy);
         if (role.getLine() != null && !role.getLine().isEmpty()) {
             System.out.println("      Line: \"" + role.getLine() + "\"");
         }
@@ -107,10 +94,7 @@ public class CLIView implements View{
             int rank = r + 2;
             Integer dollars = upgradeTable[r][0];
             Integer credits = upgradeTable[r][1];
-            System.out.printf("  %-6d %-10s %-10s%n",
-                rank,
-                (dollars == null ? "-" : "$" + dollars),
-                (credits == null ? "-" : credits.toString()));
+            System.out.printf("  %-6d %-10s %-10s%n", rank, (dollars == null ? "-" : "$" + dollars), (credits == null ? "-" : credits.toString()));
         }
     }
 
@@ -220,9 +204,7 @@ public class CLIView implements View{
         }
         System.out.println("Available roles:");
         for (int i = 0; i < choices.length; i++) {
-            String type = (choices[i] instanceof OnCardRole) ? "on-card" : "off-card";
-            System.out.println("  " + (i + 1) + ". " + choices[i].getName()
-                + " (rank " + choices[i].getRankRequired() + ", " + type + ")");
+            System.out.println("  " + (i + 1) + ". " + choices[i].getName() + " (rank " + choices[i].getRankRequired() + ", " + choices[i].getRoleType() + ")");
         }
         while (true) {
             System.out.print("Take which role? (number or name) ");

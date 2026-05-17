@@ -15,6 +15,8 @@ public abstract class Role {
 
     public abstract void payAct(boolean success);
 
+    public abstract String getRoleType();
+
     public void addRehearsalChip() {
         this.rehearsalChips++;
     }

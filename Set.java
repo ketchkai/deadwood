@@ -1,3 +1,5 @@
+import java.util.EnumSet;
+
 public class Set extends Area {
     private SceneCard sceneCard;
     private int shotMarkers;
@@ -9,6 +11,27 @@ public class Set extends Area {
         this.maxShots = maxShots;
         this.shotMarkers = maxShots;
         this.offCardRoles = offCardRoles;
+    }
+
+    @Override
+    public java.util.Set<Action> availableActions() {
+        // if the scene has wrapped
+        if (sceneCard == null) {
+            return EnumSet.of(Action.MOVE);
+        }
+        // otherwise all four actions are legal
+        return EnumSet.of(Action.MOVE, Action.WORK, Action.ACT, Action.REHEARSE);
+    }
+
+    @Override
+    public String onPlayerArrival(Player player) {
+        // first player to step on a set with a face-down card flips it
+        if (sceneCard != null && !sceneCard.isFaceUp()) {
+            sceneCard.flipFaceUp();
+            return "Scene card revealed: " + sceneCard.getTitle()
+                + " (budget $" + sceneCard.getBudget() + "M).";
+        }
+        return null;
     }
 
     public Role[] getAllRoles() {

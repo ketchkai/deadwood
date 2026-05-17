@@ -9,4 +9,7 @@ public class OnCardRole extends Role {
             super.getOccupant().setCredits(super.getOccupant().getCredits() + 2);
         }
     }
+
+    @Override
+    public String getRoleType() { return "on-card"; }
 }

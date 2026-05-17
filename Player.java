@@ -7,7 +7,7 @@ public class Player {
     private Role currentRole;
     private Area location;
     private int finalScore;
-    private boolean hasMoved;
+    private boolean hasMoved; 
 
     public Player(String name, String dieColor) {
         this.name = name;
@@ -152,4 +152,5 @@ public class Player {
     public void setLocation(Area location) { this.location = location; }
     public int getFinalScore() { return finalScore; }
     public void setFinalScore(int finalScore) { this.finalScore = finalScore; }
+    public boolean hasMovedThisTurn() { return hasMoved; }
 }

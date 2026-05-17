@@ -6,6 +6,11 @@ public class CastingOffice extends Area {
         this.upgradeTable = upgradeTable;
     }
 
+    @Override
+    public java.util.Set<Action> availableActions() {
+        return java.util.EnumSet.of(Action.MOVE, Action.UPGRADE);
+    }
+
     public int getCost(int rank, String currency) {
         int rowIndex = rank - 2;
         if (rowIndex < 0 || rowIndex >= upgradeTable.length) {

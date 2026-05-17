@@ -14,6 +14,12 @@ public abstract class Area {
         return false;
     }
 
+    public String onPlayerArrival(Player player) {
+        return null;
+    }
+
+    public abstract java.util.Set<Action> availableActions();
+
     @Override
     public String toString() { return name; }
 
