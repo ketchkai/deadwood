@@ -1,6 +1,6 @@
 public class OffCardRole extends Role {
-    public OffCardRole(String name, int rankRequired) {
-        super(name, rankRequired);
+    public OffCardRole(String name, int rankRequired, String line) {
+        super(name, rankRequired, line);
     }
 
     @Override

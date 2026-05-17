@@ -1,12 +1,14 @@
 public abstract class Role {
     private final String name;
     private final int rankRequired;
+    private final String line;
     private Player occupant;
     private int rehearsalChips;
 
-    public Role(String name, int rankRequired) {
+    public Role(String name, int rankRequired, String line) {
         this.name = name;
         this.rankRequired = rankRequired;
+        this.line = line;
         this.occupant = null;
         this.rehearsalChips = 0;
     }
@@ -41,6 +43,7 @@ public abstract class Role {
 
     public String getName() { return name; }
     public int getRankRequired() { return rankRequired; }
+    public String getLine() { return line; }
     public Player getOccupant() { return occupant; }
     public int getRehearsalChips() { return rehearsalChips; }
 }

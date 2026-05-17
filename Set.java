@@ -1,14 +1,14 @@
 public class Set extends Area {
     private SceneCard sceneCard;
     private int shotMarkers;
-    private int maxShots;
+    private final int maxShots;
     private OffCardRole[] offCardRoles;
 
-    public Set(String name, OffCardRole[] offCardRoles, int maxShots) {
+    public Set(String name, int maxShots, OffCardRole[] offCardRoles) {
         super(name);
-        this.offCardRoles = offCardRoles;
         this.maxShots = maxShots;
         this.shotMarkers = maxShots;
+        this.offCardRoles = offCardRoles;
     }
 
     public Role[] getAllRoles() { return null; }
@@ -21,9 +21,9 @@ public class Set extends Area {
         this.sceneCard = null;
     }
 
-    public boolean removeShotMarker() { 
+    public boolean removeShotMarker() {
         shotMarkers--;
-        return isWrapped(); 
+        return isWrapped();
     }
 
     public void resetShotMarkers() {
