@@ -1,4 +1,10 @@
+import javax.xml.parsers.ParserConfigurationException;
+
 public class GameManager {
+    private static final String BOARD_XML = "board.xml";
+    private static final String CARDS_XML = "cards.xml";
+    private static final int SCENES_PER_DAY = 10;
+
     private int currentDay;
     private int maxDays;
     private Player[] players;
@@ -6,7 +12,74 @@ public class GameManager {
     private Deck deck;
     private int activePlayerIndex;
 
-    public void newGame(int numPlayers) {}
+    private boolean dayJustEnded;
+    private boolean gameEnded;
+
+    public void newGame(String[] playerNames) {
+        if (playerNames == null || playerNames.length < 2 || playerNames.length > 8) {
+            throw new IllegalArgumentException("Player count must be between 2 and 8.");
+        }
+        loadBoardAndDeck();
+        createPlayers(playerNames);
+        currentDay = 1;
+        maxDays = (playerNames.length <= 3) ? 3 : 4;
+        activePlayerIndex = 0;
+        gameEnded = false;
+        dayJustEnded = false;
+        startNewDay();
+    }
+
+    private void loadBoardAndDeck() {
+        try {
+            XMLParser parser = new XMLParser();
+            Area[] areas = parser.parseBoard(BOARD_XML);
+            if (areas == null) {
+                throw new IllegalStateException("Failed to parse " + BOARD_XML);
+            }
+            this.board = new Board(areas);
+            SceneCard[] cards = parser.parseCards(CARDS_XML);
+            if (cards == null) {
+                throw new IllegalStateException("Failed to parse " + CARDS_XML);
+            }
+            this.deck = new Deck(cards);
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException("XML parser configuration error: " + e.getMessage(), e);
+        }
+    }
+
+    private void createPlayers(String[] names) {
+        players = new Player[names.length];
+        String[] colors = {"red", "blue", "green", "yellow", "purple", "orange", "white", "black"};
+        for (int i = 0; i < names.length; i++) {
+            players[i] = new Player(names[i], colors[i]);
+        }
+        int n = names.length;
+        if (n == 5) {
+            for (Player p : players) p.setCredits(2);
+        } else if (n == 6) {
+            for (Player p : players) p.setCredits(4);
+        } else if (n == 7 || n == 8) {
+            for (Player p : players) p.setRank(2);
+        }
+    }
+
+    private void startNewDay() {
+        Trailers trailers = board.getTrailers();
+        for (Player player : players) {
+            player.dropCurrentRole();
+            player.setLocation(trailers);
+            player.endTurn();  // clears hasMoved
+        }
+        deck.shuffle();
+        for (Set set : board.getSets()) {
+            set.removeSceneCard();
+            set.resetShotMarkers();
+            SceneCard card = deck.dealCard();
+            if (card != null) {
+                set.placeSceneCard(card);
+            }
+        }
+    }
 
     public void endScene(Set set) {
         payWrapBonuses(set);
@@ -103,20 +176,32 @@ public class GameManager {
     }
 
     public void endDay() {
-        // the ++ increments currentDay befor making the compairisn 
-        if(++currentDay != maxDays){
-            for(Player player : players){
-                player.setLocation(board.getTrailers());
-            }
-        }else{
+        if (currentDay >= maxDays) {
             endGame();
+            return;
         }
+        currentDay++;
+        startNewDay();
+        dayJustEnded = true;
     }
 
-    public void setupBoard() {}
-    
-    public void startDay() {}
-    
+    public void endGame() {
+        if (players != null) {
+            for (Player p : players) {
+                p.setFinalScore(p.calculateScore());
+            }
+        }
+        gameEnded = true;
+    }
+
+    // lifecycle state flags polled by Controller
+
+    public boolean isDayJustEnded() { return dayJustEnded; }
+    public void clearDayJustEnded() { dayJustEnded = false; }
+    public boolean isGameEnded() { return gameEnded; }
+
+    // player rotation
+
     public Player getActivePlayer() {
         if (players == null || players.length == 0) return null;
         return players[activePlayerIndex];
@@ -127,7 +212,7 @@ public class GameManager {
         activePlayerIndex = (activePlayerIndex + 1) % players.length;
     }
 
-    public void endGame() {}
+    // getters/setters
 
     public int getCurrentDay() { return currentDay; }
     public void setCurrentDay(int currentDay) { this.currentDay = currentDay; }
