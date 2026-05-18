@@ -24,14 +24,62 @@ public class Controller {
     }
 
     public void runGame() {
-        // TODO
+        view.showMessage("=== WELCOME TO DEADWOOD STUDIOS ===");
+        try {
+            String[] names = collectPlayerNames();
+            gameManager.newGame(names);
+        } catch (Exception e) {
+            view.showMessage("Failed to start game: " + e.getMessage());
+            return;
+        }
+        view.showMessage("");
+        view.showMessage("Day 1 begins. " + gameManager.getPlayers().length
+            + " players, " + gameManager.getMaxDays() + " days total.");
+
+        gameRunning = true;
+        while (gameRunning && !gameManager.isGameEnded()) {
+            handleTurn(gameManager.getActivePlayer());
+            if (gameManager.isGameEnded() || !gameRunning) break;
+            if (gameManager.isDayJustEnded()) {
+                view.showMessage("");
+                view.showMessage("=== DAY " + gameManager.getCurrentDay() + " BEGINS ===");
+                gameManager.clearDayJustEnded();
+            }
+            gameManager.nextPlayer();
+        }
+
+        endGame();
+    }
+
+    private String[] collectPlayerNames() {
+        int count = view.promptPlayerCount();
+        String[] names = new String[count];
+        for (int i = 0; i < count; i++) {
+            names[i] = view.promptPlayerName(i + 1);
+        }
+        return names;
     }
 
     public void handleTurn(Player player) {
-        // TODO
+        view.showMessage("");
+        view.showMessage("=== " + player.getName().toUpperCase() + "'S TURN (DAY "
+            + gameManager.getCurrentDay() + ") ===");
+        view.displayPlayerInfo(player);
+        turnOver = false;
+        while (!turnOver) {
+            java.util.Set<Action> legal = getLegalActions(player);
+            if (legal.isEmpty()) {
+                view.showMessage("");
+                view.showMessage("No actions available. Type 'end' to end your turn.");
+            }
+            String input = view.promptAction();
+            processAction(input);
+            if (gameManager.isDayJustEnded()) {
+                turnOver = true;
+            }
+        }
     }
 
-    // hand raw user input string to appropriate handler
     public void processAction(String input) {
         Action action = parser.parse(input);
         if (action == Action.UNKNOWN) {
@@ -57,7 +105,8 @@ public class Controller {
                 case END_GAME:
                     gameRunning = false;
                     turnOver = true;
-                    endGame();
+                    view.showMessage("");
+                    view.showMessage("Ending game...");
                     break;
                 case HELP:      showHelp(); break;
                 default:
@@ -68,7 +117,6 @@ public class Controller {
         }
     }
 
-    // compose legal action set for given player
     java.util.Set<Action> getLegalActions(Player player) {
         java.util.Set<Action> legal = java.util.EnumSet.copyOf(player.getLocation().availableActions());
         boolean onRole = player.getCurrentRole() != null;
@@ -81,6 +129,15 @@ public class Controller {
         }
         if (player.hasMovedThisTurn()) {
             legal.remove(Action.MOVE);
+            legal.remove(Action.ACT);
+            legal.remove(Action.REHEARSE);
+        }
+        if (player.hasWorkedThisTurn()) {
+            legal.remove(Action.ACT);
+            legal.remove(Action.REHEARSE);
+        }
+        if (player.hasUpgradedThisTurn()) {
+            legal.remove(Action.UPGRADE);
         }
         return legal;
     }
@@ -127,21 +184,34 @@ public class Controller {
         Role chosen = view.promptRole(available);
         if (chosen == null) return;
         active.takeRole(chosen);
-        view.showMessage(active.getName() + " is now playing " + chosen.getName() + ".");
+        String line = chosen.getLine();
+        if (line != null && !line.isEmpty()) {
+            view.showMessage(active.getName() + " takes the role of "
+                + chosen.getName() + ", \"" + line + "\"");
+        } else {
+            view.showMessage(active.getName() + " takes the role of " + chosen.getName() + ".");
+        }
     }
 
     private void doAct(Player active) {
         ActResult result = active.act();
-        view.showMessage(active.getName() + " rolled " + result.getRollValue() + " (total with chips: " + result.getTotalWithChips() + ", budget needed: " + result.getBudget() + ") — " + (result.isSuccess() ? "SUCCESS" : "FAIL"));
+        String chipPart = (result.getTotalWithChips() != result.getRollValue())
+            ? result.getTotalWithChips() + " with chips, "
+            : "";
+        view.showMessage(active.getName() + " rolled " + result.getRollValue()
+            + " (" + chipPart + "need " + result.getBudget() + "). "
+            + (result.isSuccess() ? "SUCCESS." : "FAIL."));
         if (result.isSceneWrapped()) {
-            view.showMessage("That was the last shot! Scene wraps.");
+            view.showMessage("That was the last shot. Scene wraps.");
             gameManager.endScene((Set) active.getLocation());
         }
     }
 
     private void doRehearse(Player active) {
         active.rehearse();
-        view.showMessage(active.getName() + " rehearsed. Chips now: " + active.getCurrentRole().getRehearsalChips());
+        int chips = active.getCurrentRole().getRehearsalChips();
+        view.showMessage(active.getName() + " rehearsed. "
+            + chips + (chips == 1 ? " chip." : " chips."));
     }
 
     private void doUpgrade(Player active) {
@@ -150,11 +220,13 @@ public class Controller {
         }
         CastingOffice office = (CastingOffice) active.getLocation();
         view.displayUpgradeTable(office.getUpgradeTable());
-        view.showMessage("Your current rank: " + active.getRank() + "  |  Dollars: $" + active.getDollars() + "  |  Credits: " + active.getCredits());
+        view.showMessage("");
+        view.showMessage(active.getName() + "  Rank " + active.getRank()
+            + "  $" + active.getDollars() + "  " + active.getCredits() + "cr");
         int targetRank = view.promptUpgradeRank();
         String currency = view.promptCurrency();
         active.upgrade(targetRank, currency);
-        view.showMessage(active.getName() + " is now rank " + targetRank + "!");
+        view.showMessage(active.getName() + " is now Rank " + targetRank + ".");
     }
 
     private void doEndTurn(Player active) {
@@ -163,18 +235,19 @@ public class Controller {
     }
 
     private void showHelp() {
-        view.showMessage("Available commands:");
-        view.showMessage("  who / active     - show active player info");
-        view.showMessage("  players          - show all player locations");
-        view.showMessage("  board            - show the board");
-        view.showMessage("  move             - move to an adjacent area");
-        view.showMessage("  work             - take a role on the current set");
-        view.showMessage("  act              - act on your current role");
-        view.showMessage("  rehearse         - add a rehearsal chip");
-        view.showMessage("  upgrade          - upgrade rank (at Casting Office)");
-        view.showMessage("  end / end turn   - end your turn");
-        view.showMessage("  end game         - end the game (testing)");
-        view.showMessage("  help             - show this list");
+        view.showMessage("");
+        view.showMessage("COMMANDS");
+        view.showMessage("    who / active     show active player info");
+        view.showMessage("    players          show all player locations");
+        view.showMessage("    board            show the board");
+        view.showMessage("    move             move to an adjacent area");
+        view.showMessage("    work             take a role on the current set");
+        view.showMessage("    act              act on your current role");
+        view.showMessage("    rehearse         add a rehearsal chip");
+        view.showMessage("    upgrade          upgrade rank (at Casting Office)");
+        view.showMessage("    end              end your turn");
+        view.showMessage("    end game         end the game");
+        view.showMessage("    help             show this list");
     }
 
     // helpers
@@ -206,7 +279,11 @@ public class Controller {
     }
 
     public void endGame() {
-        view.showMessage("=== Game Over ===");
+        if (!gameManager.isGameEnded()) {
+            gameManager.endGame();
+        }
+        view.showMessage("");
+        view.showMessage("=== GAME OVER ===");
         view.showScores(gameManager.getPlayers());
     }
 

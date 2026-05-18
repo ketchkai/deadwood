@@ -7,7 +7,9 @@ public class Player {
     private Role currentRole;
     private Area location;
     private int finalScore;
-    private boolean hasMoved; 
+    private boolean hasMoved;
+    private boolean hasWorkedThisTurn;     // acted or rehearsed this turn; blocks both for rest of turn
+    private boolean hasUpgradedThisTurn;   // upgraded this turn; only one upgrade per turn allowed
 
     public Player(String name, String dieColor) {
         this.name = name;
@@ -47,8 +49,8 @@ public class Player {
     }
 
     public ActResult act() {
-        // precondition: must be on a role, must not have already moved this turn
-        if (hasMoved || currentRole == null) {
+        // precondition: must be on a role, must not have moved or worked this turn
+        if (hasMoved || hasWorkedThisTurn || currentRole == null) {
             throw new IllegalStateException(name + " cannot take the act action");
         }
         if (!(location instanceof Set)) {
@@ -63,6 +65,7 @@ public class Player {
         boolean success = total >= budget;
 
         currentRole.payAct(success);
+        hasWorkedThisTurn = true;
 
         boolean shotRemoved = false;
         boolean sceneWrapped = false;
@@ -76,7 +79,7 @@ public class Player {
     }
 
     public void rehearse() {
-        if (hasMoved || currentRole == null) {
+        if (hasMoved || hasWorkedThisTurn || currentRole == null) {
             throw new IllegalStateException(name + " cannot take the rehearse action");
         }
         if (!(location instanceof Set)) {
@@ -85,20 +88,24 @@ public class Player {
         Set curSet = (Set) location;
         int budget = curSet.getSceneCard().getBudget();
         // guaranteed success = lowest possible roll (1) + chips >= budget
-        // chips >= budget - 1. at that point, no point rehearsing more
+        // for example: chips >= budget - 1. at that point, no point rehearsing more
         if (currentRole.getRehearsalChips() >= budget - 1) {
-            throw new IllegalStateException(name + " already has guaranteed success — must act");
+            throw new IllegalStateException(name + " already has guaranteed success");
         }
         currentRole.addRehearsalChip();
+        hasWorkedThisTurn = true;
     }
 
     public void upgrade(int newRank, String currency) {
+        if (hasUpgradedThisTurn) {
+            throw new IllegalStateException(name + " has already upgraded this turn");
+        }
         if (!(location instanceof CastingOffice)) {
             throw new IllegalStateException(name + " is not at the Casting Office");
         }
         if (newRank <= rank) {
             throw new IllegalStateException("Cannot upgrade to rank " + newRank
-                + " — must be higher than current rank " + rank);
+                + ". Target rank must be higher than current rank " + rank);
         }
         CastingOffice here = (CastingOffice) location;
         int cost = here.getCost(newRank, currency); // throws if currency invalid or rank out of range
@@ -115,6 +122,7 @@ public class Player {
             credits -= cost;
         }
         rank = newRank;
+        hasUpgradedThisTurn = true;
     }
 
     public int calculateScore() {
@@ -131,11 +139,13 @@ public class Player {
 
     public void endTurn() {
         hasMoved = false;
+        hasWorkedThisTurn = false;
+        hasUpgradedThisTurn = false;
     }
 
     public void resetForNewDay() {
         dropCurrentRole();
-        hasMoved = false;
+        endTurn();  // resets all per-turn flags
     }
     
     public String getName() { return name; }
@@ -155,4 +165,6 @@ public class Player {
     public int getFinalScore() { return finalScore; }
     public void setFinalScore(int finalScore) { this.finalScore = finalScore; }
     public boolean hasMovedThisTurn() { return hasMoved; }
+    public boolean hasWorkedThisTurn() { return hasWorkedThisTurn; }
+    public boolean hasUpgradedThisTurn() { return hasUpgradedThisTurn; }
 }

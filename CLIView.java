@@ -3,83 +3,133 @@ import java.util.Scanner;
 public class CLIView implements View{
     private Scanner scanner;
 
+    // column widths for tabular displays
+    private static final String INDENT = "    ";
+    private static final String SUB_INDENT = "        ";
+    private static final String LINE_INDENT = "            ";
+
     public CLIView() {
         this.scanner = new Scanner(System.in);
     }
 
     @Override
     public void showBoard(Board board) {
-        System.out.println("=== Deadwood Studios Backlot ===");
+        System.out.println();
+        System.out.println("DEADWOOD STUDIOS BACKLOT");
+        System.out.println();
         for (Area area : board.getAreas()) {
             String status = "";
             if (area instanceof Set) {
                 Set set = (Set) area;
                 SceneCard card = set.getSceneCard();
                 if (card == null) {
-                    status = "  [wrapped]";
+                    status = "scene wrapped";
                 } else if (card.isFaceUp()) {
-                    status = "  [" + card.getTitle() + ", $" + card.getBudget() + "M, " + set.getShotMarkers() + " shots left]";
+                    status = card.getTitle() + ", $" + card.getBudget() + "M, "
+                        + set.getShotMarkers() + " shots left";
                 } else {
-                    status = "  [scene face down, " + set.getShotMarkers() + " shots]";
+                    status = "scene face down, "
+                        + set.getShotMarkers() + (set.getShotMarkers() == 1 ? " shot" : " shots");
                 }
             }
-            System.out.println("  " + area.getName() + status);
+            // conditional formatting
+            if (status.isEmpty()) {
+                System.out.println(INDENT + area.getName());
+            } else {
+                System.out.printf(INDENT + "%-20s%s%n", area.getName(), status);
+            }
         }
     }
 
     @Override
     public void displayPlayerInfo(Player player) {
-        System.out.println("--- " + player.getName() + " ---");
-        System.out.println("  Rank: " + player.getRank() + "  |  Dollars: $" + player.getDollars() + "  |  Credits: " + player.getCredits());
-        System.out.println("  Location: " + player.getLocation().getName());
-        if (player.getCurrentRole() != null) {
-            Role r = player.getCurrentRole();
-            System.out.println("  Currently playing: " + r.getName() + " (rank " + r.getRankRequired() + ")" + "  |  Rehearsal chips: " + r.getRehearsalChips());
+        System.out.println();
+        System.out.println(player.getName());
+        System.out.println(INDENT + "Rank " + player.getRank());
+        System.out.println(INDENT + "$" + player.getDollars());
+        System.out.println(INDENT + player.getCredits() + "cr");
+        System.out.println(INDENT + player.getLocation().getName());
+        Role r = player.getCurrentRole();
+        if (r != null) {
+            System.out.println(INDENT + roleSummary(r));
+            if (r.getRehearsalChips() > 0) {
+                System.out.println(INDENT + r.getRehearsalChips()
+                    + (r.getRehearsalChips() == 1 ? " chip" : " chips"));
+            }
         }
+    }
+
+    private String roleSummary(Role r) {
+        String line = r.getLine();
+        if (line == null || line.isEmpty()) return r.getName();
+        return r.getName() + ", \"" + line + "\"";
     }
 
     @Override
     public void displayLocations(Player[] players, int active) {
-        System.out.println("--- Player Locations ---");
+        System.out.println();
+        System.out.println("PLAYER LOCATIONS");
+        System.out.println();
         for (int i = 0; i < players.length; i++) {
             String marker = (i == active) ? "* " : "  ";
-            String roleInfo = (players[i].getCurrentRole() != null) ? " [on role: " + players[i].getCurrentRole().getName() + "]" : "";
-            System.out.println(marker + players[i].getName() + " (rank " + players[i].getRank() + ")" + " — " + players[i].getLocation().getName() + roleInfo);
+            String role = (players[i].getCurrentRole() != null)
+                ? "    " + players[i].getCurrentRole().getName()
+                : "";
+            // fixed-width columns; role column conditional so no trailing whitespace
+            String row = String.format("  %s%-14s %-8s %-7s %-7s %-15s",
+                marker,
+                players[i].getName(),
+                "Rank " + players[i].getRank(),
+                "$" + players[i].getDollars(),
+                players[i].getCredits() + "cr",
+                players[i].getLocation().getName());
+            System.out.println((row + role).replaceAll("\\s+$", ""));
         }
+        System.out.println();
         System.out.println("(* = active player)");
     }
 
     @Override
     public void displayRoleInfo(Role role) {
-        String type = "[" + role.getRoleType() + "]";
-        String occupancy = (role.getOccupant() == null) ? "available" : "occupied by " + role.getOccupant().getName();
-        System.out.println("  " + type + " " + role.getName() + " (rank " + role.getRankRequired() + ") — " + occupancy);
+        String occupancy = (role.getOccupant() == null)
+            ? "available"
+            : "occupied by " + role.getOccupant().getName();
+        // fixed-width columns: name(22) rank(8) occupancy(rest)
+        System.out.printf(SUB_INDENT + "%-22s %-8s %s%n",
+            role.getName(),
+            "Rank " + role.getRankRequired(),
+            occupancy);
         if (role.getLine() != null && !role.getLine().isEmpty()) {
-            System.out.println("      Line: \"" + role.getLine() + "\"");
+            System.out.println(LINE_INDENT + "\"" + role.getLine() + "\"");
         }
     }
 
     @Override
     public void displaySetInfo(Set set) {
-        System.out.println("--- " + set.getName() + " ---");
+        System.out.println();
+        System.out.println(set.getName().toUpperCase());
         SceneCard card = set.getSceneCard();
         if (card == null) {
-            System.out.println("  (Scene wrapped — no card here)");
+            System.out.println(INDENT + "Scene wrapped, no card here.");
             return;
         }
+        System.out.println();
         if (card.isFaceUp()) {
-            System.out.println("  Scene: " + card.getTitle() + "  |  Budget: $" + card.getBudget() + "M");
+            System.out.println(INDENT + card.getTitle());
+            System.out.println(INDENT + "Budget $" + card.getBudget() + "M");
         } else {
-            System.out.println("  Scene: (face down)  |  Budget: ?");
+            System.out.println(INDENT + "Scene face down");
+            System.out.println(INDENT + "Budget unknown");
         }
-        System.out.println("  Shots remaining: " + set.getShotMarkers() + " / " + set.getMaxShots());
-
-        System.out.println("  Off-card roles (extras):");
+        System.out.println(INDENT + "Shots " + set.getShotMarkers() + " / " + set.getMaxShots());
+        System.out.println();
+        System.out.println(INDENT + "Off-card roles");
         for (Role role : set.getOffCardRoles()) {
             displayRoleInfo(role);
         }
         if (card.isFaceUp()) {
-            System.out.println("  On-card roles (starring):");
+            System.out.println();
+            System.out.println(INDENT + "On-card roles");
             for (Role role : card.getOnCardRoles()) {
                 displayRoleInfo(role);
             }
@@ -88,19 +138,25 @@ public class CLIView implements View{
 
     @Override
     public void displayUpgradeTable(Integer[][] upgradeTable) {
-        System.out.println("--- Upgrade Costs ---");
-        System.out.printf("  %-6s %-10s %-10s%n", "Rank", "Dollars", "Credits");
+        System.out.println();
+        System.out.println("UPGRADE COSTS");
+        System.out.println();
+        System.out.printf(INDENT + "%-8s %-10s %s%n", "Rank", "Dollars", "Credits");
         for (int r = 0; r < upgradeTable.length; r++) {
             int rank = r + 2;
             Integer dollars = upgradeTable[r][0];
             Integer credits = upgradeTable[r][1];
-            System.out.printf("  %-6d %-10s %-10s%n", rank, (dollars == null ? "-" : "$" + dollars), (credits == null ? "-" : credits.toString()));
+            System.out.printf(INDENT + "%-8d %-10s %s%n",
+                rank,
+                (dollars == null ? "-" : "$" + dollars),
+                (credits == null ? "-" : credits + "cr"));
         }
     }
 
 
     @Override
     public String promptAction() {
+        System.out.println();
         System.out.print("> ");
         return scanner.nextLine();
     }
@@ -120,15 +176,13 @@ public class CLIView implements View{
             }
         }
 
-        System.out.println("The winner is... " + players[0].getName() + " with a score of " + players[0].getFinalScore() + "!");
-        if (players.length > 1) {
-            System.out.println("Second place goes to " + players[1].getName() + " with a score of " + players[1].getFinalScore());
-        }
-        if (players.length > 2) {
-            System.out.println("The rest of the scores are as follows:");
-            for (int i = 2; i < players.length; i++) {
-                System.out.println("  " + players[i].getName() + ": " + players[i].getFinalScore());
-            }
+        System.out.println();
+        System.out.println(players[0].getName() + " wins with " + players[0].getFinalScore() + " points.");
+        System.out.println();
+        System.out.println("Final standings");
+        System.out.println();
+        for (int i = 0; i < players.length; i++) {
+            System.out.printf(INDENT + "%-14s %d%n", players[i].getName(), players[i].getFinalScore());
         }
     }
 
@@ -171,9 +225,10 @@ public class CLIView implements View{
             System.out.println("No adjacent areas available.");
             return null;
         }
-        System.out.println("Adjacent areas:");
+        System.out.println();
+        System.out.println("Adjacent areas");
         for (int i = 0; i < choices.length; i++) {
-            System.out.println("  " + (i + 1) + ". " + choices[i].getName());
+            System.out.println(INDENT + (i + 1) + ". " + choices[i].getName());
         }
         while (true) {
             System.out.print("Move where? (number or name) ");
@@ -202,9 +257,14 @@ public class CLIView implements View{
             System.out.println("No roles available.");
             return null;
         }
-        System.out.println("Available roles:");
+        System.out.println();
+        System.out.println("Available roles");
         for (int i = 0; i < choices.length; i++) {
-            System.out.println("  " + (i + 1) + ". " + choices[i].getName() + " (rank " + choices[i].getRankRequired() + ", " + choices[i].getRoleType() + ")");
+            System.out.printf(INDENT + "%d. %-22s Rank %d  %s%n",
+                (i + 1),
+                choices[i].getName(),
+                choices[i].getRankRequired(),
+                choices[i].getRoleType());
         }
         while (true) {
             System.out.print("Take which role? (number or name) ");

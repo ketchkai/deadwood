@@ -25,3 +25,11 @@ To delete all compiled `.class` files:
 ```
 make clean
 ```
+
+## Player Actions
+
+Once the game starts, you'll interact with it by typing in commands. To see what's available at any time type:
+
+```
+help
+```
