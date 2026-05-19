@@ -1,9 +1,9 @@
-<diagram program="umletino" version="15.1"><zoom_level>6</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>780</x><y>612</y><w>144</w><h>54</h></coordinates><panel_attributes>ActionParser
+<diagram program="umletino" version="15.1"><zoom_level>5</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>780</x><y>510</y><w>120</w><h>45</h></coordinates><panel_attributes>ActionParser
 --
 - static Map&lt;String, Action&gt; SYNONYMS
 --
 -static void addAll(Action , String...)
-+ Action parse(String)</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>858</x><y>486</y><w>108</w><h>78</h></coordinates><panel_attributes>Action is an enum 
++ Action parse(String)</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLNote</id><coordinates><x>845</x><y>405</y><w>90</w><h>65</h></coordinates><panel_attributes>Action is an enum 
 containing the diffent
 actions that a player 
 can take those being
@@ -11,7 +11,7 @@ WHO, PLAYERS, BOARD,
 MOVE, WORK, ACT, REHEARSE, 
 UPGRADE, END_TURN,
 END_GAME, and HELP
-bg=blue</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>240</x><y>354</y><w>144</w><h>78</h></coordinates><panel_attributes>ActResult
+bg=blue</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>0</x><y>510</y><w>120</w><h>65</h></coordinates><panel_attributes>ActResult
 --
 - boolean success
 - int rollValue
@@ -19,14 +19,14 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 - int budget
 - boolean shotRemoved
 - boolean sceneWrapped
---</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>288</x><y>720</y><w>144</w><h>78</h></coordinates><panel_attributes>Area
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>370</x><y>600</y><w>120</w><h>65</h></coordinates><panel_attributes>Area
 --
 - String name
 - Area[] adjacentAreas
 --
 + boolean isAdjacent(Area)
 + String onPlayerArrival
-+ abstract Set&lt;Action&gt; available Actions</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>630</x><y>312</y><w>204</w><h>246</h></coordinates><panel_attributes>GameManager
++ abstract Set&lt;Action&gt; available Actions</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>655</x><y>260</y><w>170</w><h>205</h></coordinates><panel_attributes>GameManager
 --
 - static String BOARD_XML
 - static String CARDS_XML
@@ -54,16 +54,16 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 - OnCardRole[] sortRolesByRankDescending(OnCardRole[])
 + endDay()
 + endGame()
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>288</x><y>876</y><w>144</w><h>48</h></coordinates><panel_attributes>CastingOffice
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>370</x><y>730</y><w>120</w><h>40</h></coordinates><panel_attributes>CastingOffice
 --
 -Integer[][] upgradeTable
 --
-+ int getCost(int, String)</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1296</x><y>726</y><w>144</w><h>48</h></coordinates><panel_attributes>CLIView
++ int getCost(int, String)</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1210</x><y>605</y><w>120</w><h>40</h></coordinates><panel_attributes>CLIView
 --
 - Scanner scanner
 --
 - String roleSummary(Role)
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>978</x><y>354</y><w>156</w><h>228</h></coordinates><panel_attributes>Controller
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>945</x><y>295</y><w>130</w><h>190</h></coordinates><panel_attributes>Controller
 --
 - GameManager gameManager
 - View view
@@ -89,32 +89,32 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 - Role[] filterTakeableRoles(Role [], Player)
 + nextTurn()
 + endGame()
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>294</x><y>558</y><w>144</w><h>66</h></coordinates><panel_attributes>Board
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>375</x><y>465</y><w>120</w><h>55</h></coordinates><panel_attributes>Board
 --
 - Area[] areas
 - Trailers trailers
 - Set[] sets
 - CastingOffice castingOfice
 --
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>642</x><y>714</y><w>144</w><h>66</h></coordinates><panel_attributes>Deck
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>665</x><y>595</y><w>120</w><h>55</h></coordinates><panel_attributes>Deck
 --
 - SceneCard[] cards
 - int topOfDeck
 --
 + SceneCard dealCard()
-+ shuffle()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>462</x><y>420</y><w>84</w><h>36</h></coordinates><panel_attributes>Dice
++ shuffle()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>515</x><y>350</y><w>70</w><h>30</h></coordinates><panel_attributes>Dice
 --
 - static Random RNG
 --
-+ static int role()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>0</x><y>1134</y><w>72</w><h>36</h></coordinates><panel_attributes>OffCardRole
++ static int role()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>130</x><y>945</y><w>60</w><h>30</h></coordinates><panel_attributes>OffCardRole
 --
 
 --
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>204</x><y>1152</y><w>72</w><h>36</h></coordinates><panel_attributes>OnnCardRole
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>300</x><y>960</y><w>60</w><h>30</h></coordinates><panel_attributes>OnnCardRole
 --
 
 --
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>36</x><y>570</y><w>138</w><h>204</h></coordinates><panel_attributes>Player
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>160</x><y>475</y><w>115</w><h>170</h></coordinates><panel_attributes>Player
 --
 - String name
 - String dieColor
@@ -137,7 +137,7 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 + dropCurrentRole()
 + endTurn()
 + resetForNewDay()
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>144</x><y>858</y><w>114</w><h>90</h></coordinates><panel_attributes>Set
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>250</x><y>715</y><w>95</w><h>75</h></coordinates><panel_attributes>Set
 --
 - SceneCard sceneCard
 - int shotMarkers
@@ -146,7 +146,7 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 --
 + Set&lt;Action&gt; availableActions()
 + String onPlayerArrival(Player)
-+ Role[] getAllRoles[]</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>636</x><y>906</y><w>114</w><h>84</h></coordinates><panel_attributes>SceneCard
++ Role[] getAllRoles[]</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>660</x><y>755</y><w>95</w><h>70</h></coordinates><panel_attributes>SceneCard
 --
 - String title
 - int budget
@@ -155,10 +155,10 @@ bg=blue</panel_attributes><additional_attributes></additional_attributes></eleme
 - String sceneDescription
 - int sceneNumber
 --
-+ boolean isEmpty()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>456</x><y>888</y><w>114</w><h>36</h></coordinates><panel_attributes>Trailers
++ boolean isEmpty()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>510</x><y>740</y><w>95</w><h>30</h></coordinates><panel_attributes>Trailers
 --
 --
-+ Set&lt;Action&gt; availableActions()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1296</x><y>450</y><w>126</w><h>156</h></coordinates><panel_attributes>View
++ Set&lt;Action&gt; availableActions()</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>1210</x><y>375</y><w>105</w><h>130</h></coordinates><panel_attributes>View
 --
 --
 showBoard(Board);
@@ -175,7 +175,7 @@ String promptPlayerName(int);
 Area promptMove(Area[]);
 Role promptRole(Role[]);
 int promptUpgradeRank();
-String promptCurrency();</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>624</x><y>0</y><w>288</w><h>252</h></coordinates><panel_attributes>XMLParser
+String promptCurrency();</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>650</x><y>0</y><w>240</w><h>210</h></coordinates><panel_attributes>XMLParser
 --
 - static String OFFICE_DISPLAY_NAME
 - static String OFFICE_XML_TAG
@@ -202,9 +202,9 @@ String promptCurrency();</panel_attributes><additional_attributes></additional_a
 - List&lt;Element&gt; elementsByTag(Element, String)
 - Element firstByTag(Element, String)
 - int parseIntAttr(Element, String, int)
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1128</x><y>462</y><w>180</w><h>72</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>280;100;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>1362</x><y>600</y><w>18</w><h>138</h></coordinates><panel_attributes>lt=&lt;&lt;.</panel_attributes><additional_attributes>10;10;10;210</additional_attributes></element><element><id>Relation</id><coordinates><x>828</x><y>432</y><w>162</w><h>18</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;10;250;10</additional_attributes></element><element><id>Relation</id><coordinates><x>918</x><y>558</y><w>72</w><h>90</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;130;100;10</additional_attributes></element><element><id>Relation</id><coordinates><x>354</x><y>618</y><w>24</w><h>114</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>1070</x><y>385</y><w>150</w><h>60</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>280;100;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>1265</x><y>500</y><w>15</w><h>115</h></coordinates><panel_attributes>lt=&lt;&lt;.</panel_attributes><additional_attributes>10;10;10;210</additional_attributes></element><element><id>Relation</id><coordinates><x>820</x><y>360</y><w>135</w><h>15</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;10;250;10</additional_attributes></element><element><id>Relation</id><coordinates><x>895</x><y>465</y><w>60</w><h>75</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;130;100;10</additional_attributes></element><element><id>Relation</id><coordinates><x>425</x><y>515</y><w>20</w><h>95</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
 m2=12
-m1=1</panel_attributes><additional_attributes>20;10;10;170</additional_attributes></element><element><id>Relation</id><coordinates><x>402</x><y>792</y><w>120</w><h>108</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;180;160</additional_attributes></element><element><id>Relation</id><coordinates><x>348</x><y>792</y><w>30</w><h>96</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;30;140</additional_attributes></element><element><id>Relation</id><coordinates><x>198</x><y>792</y><w>144</w><h>78</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>220;10;10;110</additional_attributes></element><element><id>Relation</id><coordinates><x>432</x><y>456</y><w>210</w><h>144</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;220;330;10</additional_attributes></element><element><id>UMLClass</id><coordinates><x>60</x><y>990</y><w>114</w><h>90</h></coordinates><panel_attributes>Role
+m1=1</panel_attributes><additional_attributes>20;10;10;170</additional_attributes></element><element><id>Relation</id><coordinates><x>465</x><y>660</y><w>100</w><h>90</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;180;160</additional_attributes></element><element><id>Relation</id><coordinates><x>420</x><y>660</y><w>25</w><h>80</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;30;140</additional_attributes></element><element><id>Relation</id><coordinates><x>295</x><y>660</y><w>120</w><h>65</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>220;10;10;110</additional_attributes></element><element><id>Relation</id><coordinates><x>490</x><y>380</y><w>175</w><h>120</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>10;220;330;10</additional_attributes></element><element><id>UMLClass</id><coordinates><x>180</x><y>825</y><w>95</w><h>75</h></coordinates><panel_attributes>Role
 --
 - String name;
 - int rankRequired;
@@ -214,10 +214,11 @@ m1=1</panel_attributes><additional_attributes>20;10;10;170</additional_attribute
 --
 + abstract payAct(boolean)
 + abstract String getRoleType()
-+ boolean canBeTakenBy(Player)</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>126</x><y>1074</y><w>126</w><h>90</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;190;130</additional_attributes></element><element><id>Relation</id><coordinates><x>24</x><y>1074</y><w>78</w><h>72</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>110;10;10;100</additional_attributes></element><element><id>Relation</id><coordinates><x>168</x><y>942</y><w>480</w><h>102</h></coordinates><panel_attributes>lt=&lt;-
++ boolean canBeTakenBy(Player)</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>235</x><y>895</y><w>105</w><h>75</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>10;10;190;130</additional_attributes></element><element><id>Relation</id><coordinates><x>150</x><y>895</y><w>65</w><h>60</h></coordinates><panel_attributes>lt=&lt;&lt;-</panel_attributes><additional_attributes>110;10;10;100</additional_attributes></element><element><id>Relation</id><coordinates><x>270</x><y>785</y><w>400</w><h>85</h></coordinates><panel_attributes>lt=&lt;-
 m1=2..3
-m2=1</panel_attributes><additional_attributes>10;140;780;10</additional_attributes></element><element><id>Relation</id><coordinates><x>156</x><y>948</y><w>48</w><h>54</h></coordinates><panel_attributes>lt=&lt;-
+m2=1</panel_attributes><additional_attributes>10;140;780;10</additional_attributes></element><element><id>Relation</id><coordinates><x>260</x><y>790</y><w>40</w><h>45</h></coordinates><panel_attributes>lt=&lt;-
 m1=2..3
-m2=1</panel_attributes><additional_attributes>10;70;60;10</additional_attributes></element><element><id>Relation</id><coordinates><x>168</x><y>672</y><w>132</w><h>90</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>200;130;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>102</x><y>768</y><w>42</w><h>234</h></coordinates><panel_attributes></panel_attributes><additional_attributes>50;370;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>738</x><y>246</y><w>30</w><h>78</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>30;10;10;110</additional_attributes></element><element><id>Relation</id><coordinates><x>696</x><y>552</y><w>30</w><h>174</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>30;270;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>702</x><y>774</y><w>24</w><h>144</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
+m2=1</panel_attributes><additional_attributes>10;70;60;10</additional_attributes></element><element><id>Relation</id><coordinates><x>270</x><y>560</y><w>110</w><h>75</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>200;130;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>215</x><y>640</y><w>35</w><h>195</h></coordinates><panel_attributes></panel_attributes><additional_attributes>50;370;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>745</x><y>205</y><w>25</w><h>65</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>30;10;10;110</additional_attributes></element><element><id>Relation</id><coordinates><x>710</x><y>460</y><w>25</w><h>145</h></coordinates><panel_attributes>lt=&lt;-</panel_attributes><additional_attributes>30;270;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>715</x><y>645</y><w>20</w><h>120</h></coordinates><panel_attributes>lt=&lt;&lt;&lt;&lt;-
 m2=40
-m1=1</panel_attributes><additional_attributes>20;10;10;220</additional_attributes></element></diagram>
+m1=1</panel_attributes><additional_attributes>20;10;10;220</additional_attributes></element><element><id>Relation</id><coordinates><x>115</x><y>535</y><w>55</w><h>35</h></coordinates><panel_attributes>lt=&lt;-
+Creates</panel_attributes><additional_attributes>10;10;90;50</additional_attributes></element></diagram>
