@@ -1,10 +1,11 @@
-import javax.swing.JFrame;
+import javax.swing.*;
 
 public class GUIView implements View {
-    private JFrame window;
-
+    private GameWindow window;
+    
+    
     public GUIView() {
-        this.window = new JFrame();
+        this.window = new GameWindow(promptPlayerCount());
         // TODO: configure window
     }
 
