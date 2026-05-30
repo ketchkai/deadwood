@@ -43,6 +43,9 @@ public abstract class Role {
 
     public void vacate() { this.occupant = null; }
 
+    @Override
+    public String toString() { return name + " (Rank " + rankRequired + ")"; }
+
     public String getName() { return name; }
     public int getRankRequired() { return rankRequired; }
     public String getLine() { return line; }

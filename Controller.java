@@ -13,11 +13,12 @@ public class Controller {
     public static void main(String[] args) {
         GameManager gameManager = new GameManager();
         View view = null;
-        if(args[0].equals("text")){
+        String mode = (args.length > 0) ? args[0] : "gui";
+        if (mode.equals("text")) {
             view = new CLIView();
             Controller controller = new Controller(gameManager, view);
             controller.runGameTextBased();
-        }else{
+        } else {
             view = new GUIView();
             Controller controller = new Controller(gameManager, view);
             controller.runGameGUI(); 
@@ -32,7 +33,6 @@ public class Controller {
     }
     
     public void runGameGUI() {
-        view.showMessage("=== WELCOME TO DEADWOOD STUDIOS ===");
         try {
             String[] names = collectPlayerNames();
             gameManager.newGame(names);
@@ -40,23 +40,11 @@ public class Controller {
             view.showMessage("Failed to start game: " + e.getMessage());
             return;
         }
-        view.showMessage("");
-        view.showMessage("Day 1 begins. " + gameManager.getPlayers().length
+        System.out.println("=== WELCOME TO DEADWOOD STUDIOS ===");
+        System.out.println("Day 1 begins. " + gameManager.getPlayers().length
             + " players, " + gameManager.getMaxDays() + " days total.");
 
-        gameRunning = true;
-        while (gameRunning && !gameManager.isGameEnded()) {
-            handleTurn(gameManager.getActivePlayer());
-            if (gameManager.isGameEnded() || !gameRunning) break;
-            if (gameManager.isDayJustEnded()) {
-                view.showMessage("");
-                view.showMessage("=== DAY " + gameManager.getCurrentDay() + " BEGINS ===");
-                gameManager.clearDayJustEnded();
-            }
-            gameManager.nextPlayer();
-        }
-
-        endGame();
+        view.showBoard(gameManager.getBoard());
     }
 
     public void runGameTextBased() {
