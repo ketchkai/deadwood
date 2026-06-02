@@ -15,6 +15,21 @@ public class GameWindow extends JFrame {
     private static final int LAYER_MENU    = 2;
     private static final int LAYER_PLAYERS = 3;
 
+    //these are for card placment
+    //these arrays will store the x and y locations
+    private static final int[] TRAIN_STATION_LOCATION ={};
+    private static final int[] JAIL_LOCATION ={};
+    private static final int[] MAIN_STREET_LOCATION ={};
+    private static final int[] GENERAL_STORE_LOCATION ={};
+    private static final int[] SALOON_LOCATION ={};
+    private static final int[] RANCH_LOCATION ={};
+    private static final int[] BANK_LOCATION ={};
+    private static final int[] SECRET_HIDEOT_LOCATION ={};
+    private static final int[] CHURCH_LOCATION ={};
+    private static final int[] HOTEL_LOCATION ={};
+
+
+
     private static final int MENU_PANEL_WIDTH = 200;
 
     private static final String BOARD_IMAGE = "board.jpg";
@@ -77,5 +92,71 @@ public class GameWindow extends JFrame {
         public void mouseReleased(MouseEvent e) {}
         public void mouseEntered(MouseEvent e)  {}
         public void mouseExited(MouseEvent e)   {}
+    }
+
+    public void renderNewDay(){
+
+    }
+    
+    public void removeSceneCard(String location){
+
+    }
+
+    public void addSceneCard(String image, String destination){
+        ImageIcon cardImage = new ImageIcon(image);
+        JLabel newCard = new JLabel(cardImage);
+        switch(destination){
+            case "train station":
+                newCard.setBounds(TRAIN_STATION_LOCATION[0], TRAIN_STATION_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "jail":
+                newCard.setBounds(JAIL_LOCATION[0], JAIL_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "main street":
+                newCard.setBounds(MAIN_STREET_LOCATION[0], MAIN_STREET_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "general store":
+                newCard.setBounds(GENERAL_STORE_LOCATION[0], GENERAL_STORE_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "saloon":
+                newCard.setBounds(SALOON_LOCATION[0], SALOON_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "ranch":
+                newCard.setBounds(RANCH_LOCATION[0], RANCH_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "bank":
+                newCard.setBounds(BANK_LOCATION[0], BANK_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "secret hideout":
+                newCard.setBounds(SECRET_HIDEOT_LOCATION[0], SECRET_HIDEOT_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "church":
+                newCard.setBounds(CHURCH_LOCATION[0], CHURCH_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+            case "hotel":
+                newCard.setBounds(HOTEL_LOCATION[0], HOTEL_LOCATION[1], 
+                    cardImage.getIconWidth(), cardImage.getIconHeight()
+                );
+                break;
+        }
+        pane.add(newCard, LAYER_CARDS);
     }
 }
