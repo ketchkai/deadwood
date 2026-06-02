@@ -28,6 +28,17 @@ public class GameWindow extends JFrame {
     private static final int[] CHURCH_LOCATION ={};
     private static final int[] HOTEL_LOCATION ={};
 
+    private JLabel tranStationCard;
+    private JLabel jailCard;
+    private JLabel mainStreetCard;
+    private JLabel generalStoreCard;
+    private JLabel saloonCard;
+    private JLabel ranchCard;
+    private JLabel bankCard;
+    private JLabel secrectHideotCard;
+    private JLabel churchCard;
+    private JLabel hotelCard;
+
 
 
     private static final int MENU_PANEL_WIDTH = 200;
@@ -94,12 +105,42 @@ public class GameWindow extends JFrame {
         public void mouseExited(MouseEvent e)   {}
     }
 
-    public void renderNewDay(){
-
-    }
+    
     
     public void removeSceneCard(String location){
-
+        switch(location){
+            case "train station":
+                pane.remove(tranStationCard);
+                break;
+            case "jail":
+                pane.remove(jailCard);
+                break;
+            case "main street":
+                pane.remove(mainStreetCard);
+                break;
+            case "general store":
+                pane.remove(generalStoreCard);
+                break;
+            case "saloon":
+                pane.remove(saloonCard);
+                break;
+            case "ranch":
+                pane.remove(ranchCard);
+                break;
+            case "bank":
+                pane.remove(bankCard);
+                break;
+            case "secret hideout":
+                pane.remove(secrectHideotCard);
+                break;
+            case "church":
+                pane.remove(churchCard);
+                break;
+            case "hotel":
+                pane.remove(hotelCard);
+                break;
+        }
+        
     }
 
     public void addSceneCard(String image, String destination){
@@ -110,51 +151,61 @@ public class GameWindow extends JFrame {
                 newCard.setBounds(TRAIN_STATION_LOCATION[0], TRAIN_STATION_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                tranStationCard = newCard;
                 break;
             case "jail":
                 newCard.setBounds(JAIL_LOCATION[0], JAIL_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                jailCard = newCard;
                 break;
             case "main street":
                 newCard.setBounds(MAIN_STREET_LOCATION[0], MAIN_STREET_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                mainStreetCard = newCard;
                 break;
             case "general store":
                 newCard.setBounds(GENERAL_STORE_LOCATION[0], GENERAL_STORE_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                generalStoreCard = newCard;
                 break;
             case "saloon":
                 newCard.setBounds(SALOON_LOCATION[0], SALOON_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                saloonCard = newCard;
                 break;
             case "ranch":
                 newCard.setBounds(RANCH_LOCATION[0], RANCH_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                ranchCard = newCard;
                 break;
             case "bank":
                 newCard.setBounds(BANK_LOCATION[0], BANK_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                bankCard = newCard;
                 break;
             case "secret hideout":
                 newCard.setBounds(SECRET_HIDEOT_LOCATION[0], SECRET_HIDEOT_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                secrectHideotCard = newCard;
                 break;
             case "church":
                 newCard.setBounds(CHURCH_LOCATION[0], CHURCH_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                churchCard = newCard;
                 break;
             case "hotel":
                 newCard.setBounds(HOTEL_LOCATION[0], HOTEL_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
+                hotelCard = newCard;
                 break;
         }
         pane.add(newCard, LAYER_CARDS);
