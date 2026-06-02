@@ -40,7 +40,12 @@ public class GUIView implements View {
     }
 
     @Override
-    public void displayRoleInfo(Role role) {}
+    public void displayRoleInfo(Role role) {
+        StringBuilder sb = new StringBuilder(role.getName() + ": ");
+        sb.append("requires rank " + role.getRankRequired());
+        sb.append(role.isAvailable() ? ", curnetly not occupied" : ", occupied by " + role.getOccupant().getName());
+        showMessage(sb.toString());
+    }
 
     @Override
     public void displaySetInfo(Set set) {}
