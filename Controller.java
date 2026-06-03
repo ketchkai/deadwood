@@ -43,9 +43,21 @@ public class Controller {
         System.out.println("=== WELCOME TO DEADWOOD STUDIOS ===");
         System.out.println("Day 1 begins. " + gameManager.getPlayers().length
             + " players, " + gameManager.getMaxDays() + " days total.");
+        
+        while (gameRunning && !gameManager.isGameEnded()) {
+            handleTurn(gameManager.getActivePlayer());
+            if (gameManager.isGameEnded() || !gameRunning) break;
+            if (gameManager.isDayJustEnded()) {
+                view.showMessage("");
+                view.showMessage("=== DAY " + gameManager.getCurrentDay() + " BEGINS ===");
+                gameManager.clearDayJustEnded();
+            }
+            gameManager.nextPlayer();
+        }
 
-        view.showBoard(gameManager.getBoard());
+        endGame();
     }
+
 
     public void runGameTextBased() {
         view.showMessage("=== WELCOME TO DEADWOOD STUDIOS ===");

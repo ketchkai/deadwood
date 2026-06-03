@@ -54,7 +54,10 @@ public class GUIView implements View {
     public void displayUpgradeTable(Integer[][] upgradeTable) {}
 
     @Override
-    public String promptAction() { return "end"; }
+    public String promptAction() { 
+        // this method should activate the buttons then wait for a responce
+        return "end"; 
+    }
 
     @Override
     public void showScores(Player[] players) {
