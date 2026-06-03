@@ -97,13 +97,23 @@ public class GameWindow extends JFrame {
     public JButton getMoveButton()     { return moveButton; }
     public JLayeredPane getBoardPane() { return pane; }
 
-    private static class BoardMouseListener implements MouseListener {
-        public void mouseClicked(MouseEvent e)  {}
+
+    public class BoardMouseListener implements MouseListener {
+        public void mouseClicked(MouseEvent e)  {
+            if(e.getComponent() == actButton){
+                //return act to prompt action
+            }else if(e.getComponent() == moveButton){
+               //return move to prompt action 
+            }else if(e.getComponent() == rehearseButton){
+                //return rehearse to prompt action
+            }
+        }
         public void mousePressed(MouseEvent e)  {}
         public void mouseReleased(MouseEvent e) {}
         public void mouseEntered(MouseEvent e)  {}
         public void mouseExited(MouseEvent e)   {}
     }
+    
 
     
     
