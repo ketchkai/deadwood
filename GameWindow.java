@@ -2,6 +2,7 @@ import java.awt.Color;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -15,8 +16,12 @@ public class GameWindow extends JFrame {
     private static final int LAYER_MENU    = 2;
     private static final int LAYER_PLAYERS = 3;
 
-    //these are for card placment
+    //these are for card and player placment
     //these arrays will store the x and y locations
+    //first two ints place the cards the rest place
+    //players that arn't in roles
+    //trailers and casting ofice don't have cards
+    //and thus it skips to player locations
     private static final int[] TRAIN_STATION_LOCATION ={};
     private static final int[] JAIL_LOCATION ={};
     private static final int[] MAIN_STREET_LOCATION ={};
@@ -24,9 +29,13 @@ public class GameWindow extends JFrame {
     private static final int[] SALOON_LOCATION ={};
     private static final int[] RANCH_LOCATION ={};
     private static final int[] BANK_LOCATION ={};
-    private static final int[] SECRET_HIDEOT_LOCATION ={};
+    private static final int[] SECRET_HIDEOUT_LOCATION ={};
     private static final int[] CHURCH_LOCATION ={};
     private static final int[] HOTEL_LOCATION ={};
+    private static final int[] TRAILERS_LOCATION ={};
+    private static final int[] CASTUNG_OFFICE_LOCATION ={};
+
+    private JLabel[] players;
 
     private JLabel tranStationCard;
     private JLabel jailCard;
@@ -113,9 +122,97 @@ public class GameWindow extends JFrame {
         public void mouseEntered(MouseEvent e)  {}
         public void mouseExited(MouseEvent e)   {}
     }
-    
+    //this will be done by the controler through the view
+    //after the move has alredy been validated and prefomed 
+    //by the game manager
+    public void movePlayer(int playNum, String location){
+        JLabel player = players[playNum];
+        switch(location){
+            case "train station":
+                player.setLocation(TRAIN_STATION_LOCATION[2], TRAIN_STATION_LOCATION[3]);
+                break;
+            case "jail":
+                player.setLocation(JAIL_LOCATION[2], JAIL_LOCATION[3]);
+                break;
+            case "main street":
+                player.setLocation(MAIN_STREET_LOCATION[2], MAIN_STREET_LOCATION[3]);
+                break;
+            case "general store":
+                player.setLocation(GENERAL_STORE_LOCATION[2], GENERAL_STORE_LOCATION[3]);
+                break;
+            case "saloon":
+                player.setLocation(SALOON_LOCATION[2], SALOON_LOCATION[3]);
+                break;
+            case "ranch":
+                player.setLocation(RANCH_LOCATION[2], RANCH_LOCATION[3]);
+                break;
+            case "bank":
+                player.setLocation(BANK_LOCATION[2], BANK_LOCATION[3]);
+                break;
+            case "secret hideout":
+                player.setLocation(SECRET_HIDEOUT_LOCATION[2], SECRET_HIDEOUT_LOCATION[3]);
+                break;
+            case "church":
+                player.setLocation(CHURCH_LOCATION[2], CHURCH_LOCATION[3]);
+                break;
+            case "hotel":
+                player.setLocation(HOTEL_LOCATION[2], HOTEL_LOCATION[3]);
+                break;
+        }
+    }
 
-    
+    public void addPlayer(String name){
+        //name curntly doen't do anythign 
+        // but might be nessicary if we want a score board
+        char color;
+        int count = 0;
+        while(count < players.length){
+            if(players[count] == null){
+                break;
+            }
+            count++;
+        }
+        switch (count) {
+            case 0:
+                color = 'b';
+                break;
+            case 1:
+                color = 'c';
+                break;
+            case 2:
+                color = 'g';
+                break;
+            case 3:
+                color = 'o';
+                break;
+            case 4:
+                color = 'p';
+                break;
+            case 5:
+                color = 'r';
+                break;
+            case 6:
+                color = 'v';
+                break;
+            case 7:
+                color = 'w';
+                break;
+            case 8:
+                color = 'y';
+                break;
+            default:
+                color = 'b';
+        }
+        ImageIcon die = new ImageIcon("Dice\\" + color + "1.png");
+        JLabel player = new JLabel(die);
+        player.setBounds(TRAILERS_LOCATION[0], TRAILERS_LOCATION[1], die.getIconWidth(), die.getIconHeight());
+        pane.add(player, LAYER_PLAYERS);
+
+    }
+
+    public void setPlayerCount(int count){
+        players = new JLabel[count];
+    }
     
     public void removeSceneCard(String location){
         switch(location){
@@ -200,7 +297,7 @@ public class GameWindow extends JFrame {
                 bankCard = newCard;
                 break;
             case "secret hideout":
-                newCard.setBounds(SECRET_HIDEOT_LOCATION[0], SECRET_HIDEOT_LOCATION[1], 
+                newCard.setBounds(SECRET_HIDEOUT_LOCATION[0], SECRET_HIDEOUT_LOCATION[1], 
                     cardImage.getIconWidth(), cardImage.getIconHeight()
                 );
                 secrectHideotCard = newCard;
