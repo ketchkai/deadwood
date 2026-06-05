@@ -1,159 +1,20 @@
-public class Controller {
-    private GameManager gameManager;
-    private View view;
-    private ActionParser parser;
-    private boolean gameRunning;   // controls the runGame() main loop
-    private boolean turnOver;      // set true when current player's turn ends
+public abstract class Controller {
+    protected final GameManager gameManager;
+    protected final View view;
 
     // actions that are always legal regardless of location or player state
-    private static final java.util.Set<Action> ALWAYS_AVAILABLE = java.util.EnumSet.of(
+    protected static final java.util.Set<Action> ALWAYS_AVAILABLE = java.util.EnumSet.of(
         Action.WHO, Action.PLAYERS, Action.BOARD, Action.END_TURN, Action.END_GAME, Action.HELP
     );
 
-    public static void main(String[] args) {
-        GameManager gameManager = new GameManager();
-        View view = null;
-        String mode = (args.length > 0) ? args[0] : "gui";
-        if (mode.equals("text")) {
-            view = new CLIView();
-            Controller controller = new Controller(gameManager, view);
-            controller.runGameTextBased();
-        } else {
-            view = new GUIView();
-            Controller controller = new Controller(gameManager, view);
-            controller.runGameGUI(); 
-        }
-        
-    }
-
-    public Controller(GameManager gameManager, View view) {
+    protected Controller(GameManager gameManager, View view) {
         this.gameManager = gameManager;
         this.view = view;
-        this.parser = new ActionParser();
-    }
-    
-    public void runGameGUI() {
-        try {
-            String[] names = collectPlayerNames();
-            gameManager.newGame(names);
-        } catch (Exception e) {
-            view.showMessage("Failed to start game: " + e.getMessage());
-            return;
-        }
-        System.out.println("=== WELCOME TO DEADWOOD STUDIOS ===");
-        System.out.println("Day 1 begins. " + gameManager.getPlayers().length
-            + " players, " + gameManager.getMaxDays() + " days total.");
-        
-        while (gameRunning && !gameManager.isGameEnded()) {
-            handleTurn(gameManager.getActivePlayer());
-            if (gameManager.isGameEnded() || !gameRunning) break;
-            if (gameManager.isDayJustEnded()) {
-                view.showMessage("");
-                view.showMessage("=== DAY " + gameManager.getCurrentDay() + " BEGINS ===");
-                gameManager.clearDayJustEnded();
-            }
-            gameManager.nextPlayer();
-        }
-
-        endGame();
     }
 
+    public abstract void startGame();
 
-    public void runGameTextBased() {
-        view.showMessage("=== WELCOME TO DEADWOOD STUDIOS ===");
-        try {
-            String[] names = collectPlayerNames();
-            gameManager.newGame(names);
-        } catch (Exception e) {
-            view.showMessage("Failed to start game: " + e.getMessage());
-            return;
-        }
-        view.showMessage("");
-        view.showMessage("Day 1 begins. " + gameManager.getPlayers().length
-            + " players, " + gameManager.getMaxDays() + " days total.");
-
-        gameRunning = true;
-        while (gameRunning && !gameManager.isGameEnded()) {
-            handleTurn(gameManager.getActivePlayer());
-            if (gameManager.isGameEnded() || !gameRunning) break;
-            if (gameManager.isDayJustEnded()) {
-                view.showMessage("");
-                view.showMessage("=== DAY " + gameManager.getCurrentDay() + " BEGINS ===");
-                gameManager.clearDayJustEnded();
-            }
-            gameManager.nextPlayer();
-        }
-
-        endGame();
-    }
-
-    private String[] collectPlayerNames() {
-        int count = view.promptPlayerCount();
-        String[] names = new String[count];
-        for (int i = 0; i < count; i++) {
-            names[i] = view.promptPlayerName(i + 1);
-        }
-        return names;
-    }
-
-    public void handleTurn(Player player) {
-        view.showMessage("");
-        view.showMessage("=== " + player.getName().toUpperCase() + "'S TURN (DAY "
-            + gameManager.getCurrentDay() + ") ===");
-        view.displayPlayerInfo(player);
-        turnOver = false;
-        while (!turnOver) {
-            java.util.Set<Action> legal = getLegalActions(player);
-            if (legal.isEmpty()) {
-                view.showMessage("");
-                view.showMessage("No actions available. Type 'end' to end your turn.");
-            }
-            String input = view.promptAction();
-            processAction(input);
-            if (gameManager.isDayJustEnded()) {
-                turnOver = true;
-            }
-        }
-    }
-
-    public void processAction(String input) {
-        Action action = parser.parse(input);
-        if (action == Action.UNKNOWN) {
-            view.showMessage("Unknown command. Type 'help' for available actions.");
-            return;
-        }
-        Player active = gameManager.getActivePlayer();
-        if (!ALWAYS_AVAILABLE.contains(action) && !getLegalActions(active).contains(action)) {
-            view.showMessage("That action isn't available right now. Type 'help' to see options.");
-            return;
-        }
-        try {
-            switch (action) {
-                case WHO:       view.displayPlayerInfo(active); break;
-                case PLAYERS:   displayAllPlayers(); break;
-                case BOARD:     view.showBoard(gameManager.getBoard()); break;
-                case MOVE:      doMove(active); break;
-                case WORK:      doWork(active); break;
-                case ACT:       doAct(active); break;
-                case REHEARSE:  doRehearse(active); break;
-                case UPGRADE:   doUpgrade(active); break;
-                case END_TURN:  doEndTurn(active); break;
-                case END_GAME:
-                    gameRunning = false;
-                    turnOver = true;
-                    view.showMessage("");
-                    view.showMessage("Ending game...");
-                    break;
-                case HELP:      showHelp(); break;
-                default:
-                    view.showMessage("Unknown command. Type 'help' for available actions.");
-            }
-        } catch (IllegalStateException e) {
-            view.showMessage(e.getMessage());
-        }
-    }
-
-    java.util.Set<Action> getLegalActions(Player player) {
+    public java.util.Set<Action> getLegalActions(Player player) {
         java.util.Set<Action> legal = java.util.EnumSet.copyOf(player.getLocation().availableActions());
         boolean onRole = player.getCurrentRole() != null;
         if (onRole) {
@@ -178,48 +39,22 @@ public class Controller {
         return legal;
     }
 
-    // action handlers
-
-    private void displayAllPlayers() {
-        Player[] players = gameManager.getPlayers();
-        Player active = gameManager.getActivePlayer();
-        int activeIdx = -1;
-        for (int i = 0; i < players.length; i++) {
-            if (players[i] == active) {
-                activeIdx = i;
-                break;
-            }
-        }
-        view.displayLocations(players, activeIdx);
-    }
-
-    private void doMove(Player active) {
-        Area[] adjacent = active.getLocation().getAdjacentAreas();
-        Area destination = view.promptMove(adjacent);
-        if (destination == null) return;
+    // Move the player to an adjacent destination
+    protected String performMove(Player active, Area destination) {
         Area source = active.getLocation();
         active.move(destination);
-        view.showMessage(active.getName() + " moved from " + source.getName() + " to " + destination.getName() + ".");
-        String arrivalMsg = destination.onPlayerArrival(active);
-        if (arrivalMsg != null) {
-            view.showMessage(arrivalMsg);
-        }
+        String arrival = destination.onPlayerArrival(active);
+        gameManager.notifyObservers();
+        view.showMessage(active.getName() + " moved from " + source.getName()
+            + " to " + destination.getName() + ".");
+        if (arrival != null) view.showMessage(arrival);
+        return arrival;
     }
 
-    private void doWork(Player active) {
-        if (!(active.getLocation() instanceof Set)) {
-            throw new IllegalStateException("You are not on a set.");
-        }
-        Set here = (Set) active.getLocation();
-        view.displaySetInfo(here);
-        Role[] available = filterTakeableRoles(here.getAllRoles(), active);
-        if (available.length == 0) {
-            view.showMessage("No roles available for your rank.");
-            return;
-        }
-        Role chosen = view.promptRole(available);
-        if (chosen == null) return;
+    // Take a role on the current set.
+    protected void performWork(Player active, Role chosen) {
         active.takeRole(chosen);
+        gameManager.notifyObservers();
         String line = chosen.getLine();
         if (line != null && !line.isEmpty()) {
             view.showMessage(active.getName() + " takes the role of "
@@ -229,8 +64,11 @@ public class Controller {
         }
     }
 
-    private void doAct(Player active) {
+    // Act on the current role
+    protected ActResult performAct(Player active) {
+        Area location = active.getLocation();     // capture before a wrap clears roles
         ActResult result = active.act();
+        gameManager.notifyObservers();
         String chipPart = (result.getTotalWithChips() != result.getRollValue())
             ? result.getTotalWithChips() + " with chips, "
             : "";
@@ -239,82 +77,70 @@ public class Controller {
             + (result.isSuccess() ? "SUCCESS." : "FAIL."));
         if (result.isSceneWrapped()) {
             view.showMessage("That was the last shot. Scene wraps.");
-            gameManager.endScene((Set) active.getLocation());
+            gameManager.endScene((Set) location);   // pays bonuses, notifies again
         }
+        return result;
     }
 
-    private void doRehearse(Player active) {
+    // Add a rehearsal chip to the current role.
+    protected void performRehearse(Player active) {
         active.rehearse();
+        gameManager.notifyObservers();
         int chips = active.getCurrentRole().getRehearsalChips();
         view.showMessage(active.getName() + " rehearsed. "
             + chips + (chips == 1 ? " chip." : " chips."));
     }
 
-    private void doUpgrade(Player active) {
-        if (!(active.getLocation() instanceof CastingOffice)) {
-            throw new IllegalStateException("You are not at the Casting Office.");
-        }
-        CastingOffice office = (CastingOffice) active.getLocation();
-        view.displayUpgradeTable(office.getUpgradeTable());
-        view.showMessage("");
-        view.showMessage(active.getName() + "  Rank " + active.getRank()
-            + "  $" + active.getDollars() + "  " + active.getCredits() + "cr");
-        int targetRank = view.promptUpgradeRank();
-        String currency = view.promptCurrency();
+    // Upgrade rank at the Casting Office.
+    protected void performUpgrade(Player active, int targetRank, String currency) {
         active.upgrade(targetRank, currency);
+        gameManager.notifyObservers();
         view.showMessage(active.getName() + " is now Rank " + targetRank + ".");
     }
 
-    private void doEndTurn(Player active) {
-        active.endTurn();
-        turnOver = true;
-    }
-
-    private void showHelp() {
-        view.showMessage("");
-        view.showMessage("COMMANDS");
-        view.showMessage("    who / active     show active player info");
-        view.showMessage("    players          show all player locations");
-        view.showMessage("    board            show the board");
-        view.showMessage("    move             move to an adjacent area");
-        view.showMessage("    work             take a role on the current set");
-        view.showMessage("    act              act on your current role");
-        view.showMessage("    rehearse         add a rehearsal chip");
-        view.showMessage("    upgrade          upgrade rank (at Casting Office)");
-        view.showMessage("    end              end your turn");
-        view.showMessage("    end game         end the game");
-        view.showMessage("    help             show this list");
-    }
-
-    // helpers
-
-    // filter roles down to those the player is eligible for and that are available
-    private Role[] filterTakeableRoles(Role[] all, Player player) {
-        int count = 0;
-        for (Role r : all) {
-            if (r.canBeTakenBy(player)) count++;
+    protected void displayAllPlayers() {
+        Player[] players = gameManager.getPlayers();
+        Player active = gameManager.getActivePlayer();
+        int activeIdx = -1;
+        for (int i = 0; i < players.length; i++) {
+            if (players[i] == active) { activeIdx = i; break; }
         }
+        view.displayLocations(players, activeIdx);
+    }
+
+    // valid upgrade options (rank strictly above current, affordable)
+    protected java.util.List<UpgradeOption> getUpgradeOptions(Player player) {
+        java.util.List<UpgradeOption> options = new java.util.ArrayList<>();
+        if (!(player.getLocation() instanceof CastingOffice)) return options;
+        CastingOffice office = (CastingOffice) player.getLocation();
+        Integer[][] table = office.getUpgradeTable();
+        // table rows are ranks 2..6 (row r -> rank r+2)
+        for (int r = 0; r < table.length; r++) {
+            int rank = r + 2;
+            if (rank <= player.getRank()) continue;     // must be strictly higher
+            Integer dollarCost = table[r][0];
+            Integer creditCost = table[r][1];
+            if (dollarCost != null && player.getDollars() >= dollarCost) {
+                options.add(new UpgradeOption(rank, "dollars", dollarCost));
+            }
+            if (creditCost != null && player.getCredits() >= creditCost) {
+                options.add(new UpgradeOption(rank, "credits", creditCost));
+            }
+        }
+        return options;
+    }
+
+    // filter roles down to those available and within the player's rank
+    protected Role[] filterTakeableRoles(Role[] all, Player player) {
+        int count = 0;
+        for (Role r : all) if (r.canBeTakenBy(player)) count++;
         Role[] filtered = new Role[count];
         int idx = 0;
-        for (Role r : all) {
-            if (r.canBeTakenBy(player)) filtered[idx++] = r;
-        }
+        for (Role r : all) if (r.canBeTakenBy(player)) filtered[idx++] = r;
         return filtered;
     }
 
-    public void nextTurn() {
-        Player prev = gameManager.getActivePlayer();
-        if (prev != null) {
-            view.showMessage(prev.getName() + "'s turn is over.");
-        }
-        gameManager.nextPlayer();
-        Player next = gameManager.getActivePlayer();
-        if (next != null) {
-            view.showMessage("It is now " + next.getName() + "'s turn.");
-        }
-    }
-
-    public void endGame() {
+    protected void endGame() {
         if (!gameManager.isGameEnded()) {
             gameManager.endGame();
         }
@@ -326,8 +152,37 @@ public class Controller {
     public GameManager getGameManager() { return gameManager; }
     public View getView() { return view; }
     public Player getActivePlayer() { return gameManager.getActivePlayer(); }
-    public boolean isGameRunning() { return gameRunning; }
-    public boolean isTurnOver() { return turnOver; }
-    public void setTurnOver(boolean turnOver) { this.turnOver = turnOver; }
-    public void setGameRunning(boolean gameRunning) { this.gameRunning = gameRunning; }
+
+    public static void main(String[] args) {
+        String mode = (args.length > 0) ? args[0] : "gui";
+        if (mode.equals("text")) {
+            GameManager gm = new GameManager();
+            new CLIController(gm, new CLIView()).startGame();
+        } else {
+            javax.swing.SwingUtilities.invokeLater(() -> {
+                GameManager gm = new GameManager();
+                GUIView v = new GUIView();
+                GUIController c = new GUIController(gm, v);
+                v.setController(c);
+                c.startGame();
+            });
+        }
+    }
+
+    public static class UpgradeOption {
+        public final int rank;
+        public final String currency;
+        public final int cost;
+
+        public UpgradeOption(int rank, String currency, int cost) {
+            this.rank = rank;
+            this.currency = currency;
+            this.cost = cost;
+        }
+
+        @Override
+        public String toString() {
+            return "Rank " + rank + " \u2014 " + cost + " " + currency;
+        }
+    }
 }

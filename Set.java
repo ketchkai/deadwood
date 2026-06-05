@@ -5,6 +5,7 @@ public class Set extends Area {
     private int shotMarkers;
     private final int maxShots;
     private OffCardRole[] offCardRoles;
+    private java.awt.Rectangle[] takeAreas;
 
     public Set(String name, int maxShots, OffCardRole[] offCardRoles) {
         super(name);
@@ -64,9 +65,15 @@ public class Set extends Area {
         return shotMarkers == 0;
     }
 
+    public boolean hasActiveScene() {
+        return sceneCard != null;
+    }
+
     public SceneCard getSceneCard() { return sceneCard; }
     public int getShotMarkers() { return shotMarkers; }
     public int getMaxShots() { return maxShots; }
     public OffCardRole[] getOffCardRoles() { return offCardRoles; }
     public void setOffCardRoles(OffCardRole[] offCardRoles) { this.offCardRoles = offCardRoles; }
+    public java.awt.Rectangle[] getTakeAreas() { return takeAreas; }
+    public void setTakeAreas(java.awt.Rectangle[] takeAreas) { this.takeAreas = takeAreas; }
 }

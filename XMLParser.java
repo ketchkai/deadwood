@@ -48,6 +48,7 @@ public class XMLParser {
         Element officeEl = firstByTag(root, OFFICE_XML_TAG);
         if (officeEl != null) {
             CastingOffice office = new CastingOffice(extractUpgradeTable(officeEl));
+            office.setArea(parseRect(directChildByTag(officeEl, "area")));
             registerArea(office, officeEl, areasByName, orderedAreas, neighborNamesByArea);
         }
 
@@ -55,6 +56,7 @@ public class XMLParser {
         Element trailerEl = firstByTag(root, TRAILER_XML_TAG);
         if (trailerEl != null) {
             Trailers trailers = new Trailers();
+            trailers.setArea(parseRect(directChildByTag(trailerEl, "area")));
             registerArea(trailers, trailerEl, areasByName, orderedAreas, neighborNamesByArea);
         }
 
@@ -92,12 +94,29 @@ public class XMLParser {
         }
 
         OffCardRole[] offCardRoles = buildOffCardRoles(setEl);
-        return new Set(name, maxShots, offCardRoles);
+        Set set = new Set(name, maxShots, offCardRoles);
+
+        set.setArea(parseRect(directChildByTag(setEl, "area")));
+
+        // shot-marker slots, one per <take>/<area>
+        if (takesEl != null) {
+            List<Element> takeEls = elementsByTag(takesEl, "take");
+            java.awt.Rectangle[] takeAreas = new java.awt.Rectangle[takeEls.size()];
+            for (int i = 0; i < takeEls.size(); i++) {
+                takeAreas[i] = parseRect(firstByTag(takeEls.get(i), "area"));
+            }
+            set.setTakeAreas(takeAreas);
+        } else {
+            set.setTakeAreas(new java.awt.Rectangle[0]);
+        }
+
+        return set;
     }
 
     private SceneCard buildSceneCard(Element cardEl) {
         String title = cardEl.getAttribute("name");
         int budget   = parseIntAttr(cardEl, "budget", 0);
+        String image = cardEl.getAttribute("img");
 
         String sceneDescription = "";
         int sceneNumber = 0;
@@ -108,7 +127,7 @@ public class XMLParser {
         }
 
         OnCardRole[] onCardRoles = buildOnCardRoles(cardEl);
-        return new SceneCard(title, budget, onCardRoles, sceneDescription, sceneNumber);
+        return new SceneCard(title, budget, onCardRoles, sceneDescription, sceneNumber, image);
     }
 
     private OffCardRole[] buildOffCardRoles(Element setEl) {
@@ -139,7 +158,9 @@ public class XMLParser {
         int level   = parseIntAttr(partEl, "level", 1);
         Element lineEl = firstByTag(partEl, "line");
         String line = lineEl == null ? "" : lineEl.getTextContent().trim();
-        return onCard ? new OnCardRole(name, level, line) : new OffCardRole(name, level, line);
+        Role role = onCard ? new OnCardRole(name, level, line) : new OffCardRole(name, level, line);
+        role.setArea(parseRect(firstByTag(partEl, "area")));
+        return role;
     }
 
     // extract the 5x2 upgrade table from <office> element
@@ -233,6 +254,30 @@ public class XMLParser {
     private Element firstByTag(Element parent, String tag) {
         NodeList nodes = parent.getElementsByTagName(tag);
         return nodes.getLength() == 0 ? null : (Element) nodes.item(0);
+    }
+
+    // first DIRECT child element with the given tag (not any descendant)
+    // needed for a <set>'s own <area>, which must not be confused with the nested <area>s inside <takes> or <parts>
+    private Element directChildByTag(Element parent, String tag) {
+        org.w3c.dom.Node child = parent.getFirstChild();
+        while (child != null) {
+            if (child.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE
+                    && tag.equals(child.getNodeName())) {
+                return (Element) child;
+            }
+            child = child.getNextSibling();
+        }
+        return null;
+    }
+
+    // parse an <area x= y= w= h=> element into a java.awt.Rectangle
+    private java.awt.Rectangle parseRect(Element areaEl) {
+        if (areaEl == null) return null;
+        int x = parseIntAttr(areaEl, "x", 0);
+        int y = parseIntAttr(areaEl, "y", 0);
+        int w = parseIntAttr(areaEl, "w", 0);
+        int h = parseIntAttr(areaEl, "h", 0);
+        return new java.awt.Rectangle(x, y, w, h);
     }
 
     private int parseIntAttr(Element el, String name, int defaultValue) {

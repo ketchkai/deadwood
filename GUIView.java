@@ -1,10 +1,20 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 import javax.swing.JOptionPane;
 
-public class GUIView implements View {
+public class GUIView implements View, GameObserver {
 
     private GameWindow window;
+    private GUIController controller;
+    private GameManager model;   // last model seen, for re-render
 
     public GUIView() {}
+
+    public void setController(GUIController controller) {
+        this.controller = controller;
+    }
 
     private GameWindow ensureWindow() {
         if (window == null) {
@@ -15,37 +25,83 @@ public class GUIView implements View {
     }
 
     @Override
+    public void update(GameManager model) {
+        this.model = model;
+        GameWindow w = ensureWindow();
+        w.render(model);
+        w.setActivePlayer(model.getActivePlayer());
+        if (model.getPlayers() != null) {
+            w.setDayText("Day " + model.getCurrentDay() + " of " + model.getMaxDays());
+        }
+    }
+
+    public void showMenu(String prompt, List<String> labels, Consumer<Integer> onChoice) {
+        ensureWindow().setMenuOptions(prompt, labels, onChoice);
+    }
+
+    public void showActionMenu(java.util.Set<Action> actions, Consumer<Action> onAction) {
+        List<Action> ordered = orderActions(actions);
+        List<String> labels = new ArrayList<>();
+        for (Action a : ordered) labels.add(prettyAction(a));
+        showMenu("Your turn \u2014 choose an action", labels, idx -> onAction.accept(ordered.get(idx)));
+    }
+
+    public void showMoveOptions(Area[] choices, Consumer<Area> onChoice) {
+        List<String> labels = new ArrayList<>();
+        for (Area a : choices) labels.add(a.getName());
+        showMenu("Move where?", labels, idx -> onChoice.accept(choices[idx]));
+    }
+
+    public void showRoleOptions(Role[] choices, Consumer<Role> onChoice) {
+        List<String> labels = new ArrayList<>();
+        for (Role r : choices) {
+            labels.add(r.getName() + " (Rank " + r.getRankRequired() + ", " + r.getRoleType() + ")");
+        }
+        showMenu("Take which role?", labels, idx -> onChoice.accept(choices[idx]));
+    }
+
+    public void showUpgradeOptions(List<Controller.UpgradeOption> options,
+                                   Consumer<Controller.UpgradeOption> onChoice) {
+        List<String> labels = new ArrayList<>();
+        for (Controller.UpgradeOption o : options) labels.add(o.toString());
+        showMenu("Upgrade to...", labels, idx -> onChoice.accept(options.get(idx)));
+    }
+
+    public void clearMenu() {
+        ensureWindow().clearMenu();
+    }
+
+    public void setActivePlayerOnWindow(Player p) {
+        ensureWindow().setActivePlayer(p);
+    }
+
+    public void showPlayerCountMenu(Consumer<Integer> onChoice) {
+        List<String> labels = new ArrayList<>();
+        for (int n = 2; n <= 8; n++) labels.add(n + " players");
+        showMenu("How many players?", labels, idx -> onChoice.accept(idx + 2));
+    }
+
+    public String askPlayerName(int i) {
+        while (true) {
+            String name = JOptionPane.showInputDialog(window, "Player " + i + " name:");
+            if (name == null) return "Player " + i;
+            if (!name.trim().isEmpty()) return name.trim();
+        }
+    }
+
+    @Override
     public void showBoard(Board board) {
         ensureWindow().setVisible(true);
     }
 
     @Override
-    public void displayPlayerInfo(Player player) {
-        showMessage(player.getName() + " - Rank " + player.getRank()
-            + ", $" + player.getDollars() + ", " + player.getCredits() + "cr, "
-            + player.getLocation().getName());
-    }
+    public void displayPlayerInfo(Player player) {}
 
     @Override
-    public void displayLocations(Player[] players, int active) {
-        StringBuilder sb = new StringBuilder("Player locations:\n");
-        for (int i = 0; i < players.length; i++) {
-            sb.append(i == active ? "* " : "  ")
-              .append(players[i].getName())
-              .append(" - ")
-              .append(players[i].getLocation().getName())
-              .append('\n');
-        }
-        showMessage(sb.toString());
-    }
+    public void displayLocations(Player[] players, int active) {}
 
     @Override
-    public void displayRoleInfo(Role role) {
-        StringBuilder sb = new StringBuilder(role.getName() + ": ");
-        sb.append("requires rank " + role.getRankRequired());
-        sb.append(role.isAvailable() ? ", curnetly not occupied" : ", occupied by " + role.getOccupant().getName());
-        showMessage(sb.toString());
-    }
+    public void displayRoleInfo(Role role) {}
 
     @Override
     public void displaySetInfo(Set set) {}
@@ -54,91 +110,80 @@ public class GUIView implements View {
     public void displayUpgradeTable(Integer[][] upgradeTable) {}
 
     @Override
-    public String promptAction() { 
-        // this method should activate the buttons then wait for a responce
-        return "end"; 
-    }
-
-    @Override
     public void showScores(Player[] players) {
-        StringBuilder sb = new StringBuilder("Final scores:\n");
-        for (Player p : players) {
-            sb.append(p.getName()).append(": ").append(p.getFinalScore()).append('\n');
+        // sort descending by final score
+        Player[] sorted = players.clone();
+        for (int i = 1; i < sorted.length; i++) {
+            for (int c = i - 1; c >= 0; c--) {
+                if (sorted[c + 1].getFinalScore() > sorted[c].getFinalScore()) {
+                    Player tmp = sorted[c + 1]; sorted[c + 1] = sorted[c]; sorted[c] = tmp;
+                } else break;
+            }
         }
-        showMessage(sb.toString());
+        StringBuilder sb = new StringBuilder();
+        sb.append(sorted[0].getName()).append(" wins with ")
+          .append(sorted[0].getFinalScore()).append(" points!\n\nFinal standings:\n");
+        for (Player p : sorted) {
+            sb.append("    ").append(p.getName()).append(": ").append(p.getFinalScore()).append('\n');
+        }
+        JOptionPane.showMessageDialog(window, sb.toString(), "Game Over",
+            JOptionPane.INFORMATION_MESSAGE);
     }
 
     @Override
     public void showMessage(String message) {
         if (message == null || message.isEmpty()) return;
-        JOptionPane.showMessageDialog(window, message);
+        if (window != null) window.showMessage(message);
     }
 
+    @Override
+    public String promptAction() {
+        throw new UnsupportedOperationException("GUIView uses the push menu, not blocking prompts");
+    }
     @Override
     public int promptPlayerCount() {
-        while (true) {
-            String input = JOptionPane.showInputDialog(window, "How many players? (2-8)");
-            if (input == null) return 2;
-            try {
-                int count = Integer.parseInt(input.trim());
-                if (count >= 2 && count <= 8) return count;
-            } catch (NumberFormatException ignored) {
-                // fall through to retry
-            }
-            showMessage("Please enter a number between 2 and 8.");
-        }
+        throw new UnsupportedOperationException("GUIView uses showPlayerCountMenu");
     }
-
     @Override
     public String promptPlayerName(int i) {
-        while (true) {
-            String name = JOptionPane.showInputDialog(window, "Player " + i + " name:");
-            if (name != null && !name.trim().isEmpty()) return name.trim();
-            showMessage("Name cannot be empty.");
-        }
+        throw new UnsupportedOperationException("GUIView uses askPlayerName");
     }
-
     @Override
     public Area promptMove(Area[] choices) {
-        if (choices == null || choices.length == 0) return null;
-        Area choice = (Area) JOptionPane.showInputDialog(
-            window, "Move where?", "Move",
-            JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
-        return choice;
+        throw new UnsupportedOperationException("GUIView uses showMoveOptions");
     }
-
     @Override
     public Role promptRole(Role[] choices) {
-        if (choices == null || choices.length == 0) return null;
-        Role choice = (Role) JOptionPane.showInputDialog(
-            window, "Take which role?", "Work",
-            JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
-        return choice;
+        throw new UnsupportedOperationException("GUIView uses showRoleOptions");
     }
-
     @Override
     public int promptUpgradeRank() {
-        while (true) {
-            String input = JOptionPane.showInputDialog(window, "Upgrade to which rank? (2-6)");
-            if (input == null) return 0;
-            try {
-                int rank = Integer.parseInt(input.trim());
-                if (rank >= 2 && rank <= 6) return rank;
-            } catch (NumberFormatException ignored) {
-                // fall through
-            }
-            showMessage("Please enter a rank between 2 and 6.");
-        }
+        throw new UnsupportedOperationException("GUIView uses showUpgradeOptions");
     }
-
     @Override
     public String promptCurrency() {
-        Object[] options = {"dollars", "credits"};
-        int choice = JOptionPane.showOptionDialog(
-            window, "Pay with dollars or credits?", "Upgrade",
-            JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
-            null, options, options[0]);
-        return choice == 1 ? "credits" : "dollars";
+        throw new UnsupportedOperationException("GUIView uses showUpgradeOptions");
+    }
+
+    private List<Action> orderActions(java.util.Set<Action> actions) {
+        Action[] order = { Action.MOVE, Action.WORK, Action.ACT, Action.REHEARSE,
+                           Action.UPGRADE, Action.END_TURN };
+        List<Action> out = new ArrayList<>();
+        for (Action a : order) if (actions.contains(a)) out.add(a);
+        if (!out.contains(Action.END_TURN)) out.add(Action.END_TURN);
+        return out;
+    }
+
+    private String prettyAction(Action a) {
+        switch (a) {
+            case MOVE: return "Move";
+            case WORK: return "Take a role";
+            case ACT: return "Act";
+            case REHEARSE: return "Rehearse";
+            case UPGRADE: return "Upgrade rank";
+            case END_TURN: return "End turn";
+            default: return a.name();
+        }
     }
 
     public GameWindow getWindow() { return window; }

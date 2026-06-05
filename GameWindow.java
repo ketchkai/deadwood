@@ -1,320 +1,274 @@
+import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.event.MouseListener;
-import java.awt.event.MouseEvent;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
-import javax.swing.Icon;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
 
 public class GameWindow extends JFrame {
 
     private static final int LAYER_BOARD   = 0;
     private static final int LAYER_CARDS   = 1;
-    private static final int LAYER_MENU    = 2;
+    private static final int LAYER_SHOTS   = 2;
     private static final int LAYER_PLAYERS = 3;
 
-    //these are for card and player placment
-    //these arrays will store the x and y locations
-    //first two ints place the cards the rest place
-    //players that arn't in roles
-    //trailers and casting ofice don't have cards
-    //and thus it skips to player locations
-    private static final int[] TRAIN_STATION_LOCATION ={};
-    private static final int[] JAIL_LOCATION ={};
-    private static final int[] MAIN_STREET_LOCATION ={};
-    private static final int[] GENERAL_STORE_LOCATION ={};
-    private static final int[] SALOON_LOCATION ={};
-    private static final int[] RANCH_LOCATION ={};
-    private static final int[] BANK_LOCATION ={};
-    private static final int[] SECRET_HIDEOUT_LOCATION ={};
-    private static final int[] CHURCH_LOCATION ={};
-    private static final int[] HOTEL_LOCATION ={};
-    private static final int[] TRAILERS_LOCATION ={};
-    private static final int[] CASTUNG_OFFICE_LOCATION ={};
+    private static final int BOARD_W = 1200;
+    private static final int BOARD_H = 900;
+    private static final int MENU_PANEL_WIDTH = 260;
 
-    private JLabel[] players;
-
-    private JLabel tranStationCard;
-    private JLabel jailCard;
-    private JLabel mainStreetCard;
-    private JLabel generalStoreCard;
-    private JLabel saloonCard;
-    private JLabel ranchCard;
-    private JLabel bankCard;
-    private JLabel secrectHideotCard;
-    private JLabel churchCard;
-    private JLabel hotelCard;
-
-
-
-    private static final int MENU_PANEL_WIDTH = 200;
-
+    private static final int DIE_SIZE = 40;
     private static final String BOARD_IMAGE = "board.jpg";
 
+    private final JLayeredPane boardPane;
     private final JLabel boardLabel;
-    private final JLabel menuLabel;
 
-    private final JButton actButton;
-    private final JButton rehearseButton;
-    private final JButton moveButton;
+    private final List<JLabel> cardLabels   = new ArrayList<>();
+    private final List<JLabel> shotLabels    = new ArrayList<>();
+    private final List<JLabel> playerLabels  = new ArrayList<>();
 
-    private final JLayeredPane pane;
+    private final JLabel statDieLabel;
+    private final JLabel statTextLabel;
+    private final JLabel dayLabel;
+    private final JLabel menuPrompt;
+    private final JPanel menuButtons;
+    private final javax.swing.JTextArea messageArea;
 
     public GameWindow() {
         super("Deadwood");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
 
-        pane = getLayeredPane();
+        boardPane = new JLayeredPane();
+        boardPane.setPreferredSize(new Dimension(BOARD_W, BOARD_H));
 
-        ImageIcon boardIcon = new ImageIcon(BOARD_IMAGE);
+        ImageIcon boardIcon = loadIcon(BOARD_IMAGE, BOARD_W, BOARD_H);
         boardLabel = new JLabel(boardIcon);
-        boardLabel.setBounds(0, 0, boardIcon.getIconWidth(), boardIcon.getIconHeight());
-        pane.add(boardLabel, Integer.valueOf(LAYER_BOARD));
+        boardLabel.setBounds(0, 0, BOARD_W, BOARD_H);
+        boardPane.add(boardLabel, Integer.valueOf(LAYER_BOARD));
 
-        int boardWidth  = Math.max(boardIcon.getIconWidth(), 0);
-        int boardHeight = Math.max(boardIcon.getIconHeight(), 0);
-        setSize(boardWidth + MENU_PANEL_WIDTH, Math.max(boardHeight, 400));
+        JScrollPane scroll = new JScrollPane(boardPane);
+        scroll.setPreferredSize(new Dimension(900, 760));
+        add(scroll, BorderLayout.CENTER);
 
-        int menuX = boardWidth + 10;
+        JPanel side = new JPanel();
+        side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
+        side.setPreferredSize(new Dimension(MENU_PANEL_WIDTH, BOARD_H));
+        side.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        side.setBackground(new Color(0x2b, 0x20, 0x16));
 
-        menuLabel = new JLabel("MENU");
-        menuLabel.setBounds(boardWidth + 40, 0, 100, 20);
-        pane.add(menuLabel, Integer.valueOf(LAYER_MENU));
+        dayLabel = new JLabel("Deadwood Studios");
+        dayLabel.setForeground(Color.WHITE);
+        dayLabel.setFont(dayLabel.getFont().deriveFont(Font.BOLD, 16f));
+        dayLabel.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+        side.add(dayLabel);
+        side.add(Box.createVerticalStrut(10));
 
-        actButton      = makeButton("ACT",      menuX, 30);
-        rehearseButton = makeButton("REHEARSE", menuX, 60);
-        moveButton     = makeButton("MOVE",     menuX, 90);
+        JPanel statPanel = new JPanel();
+        statPanel.setLayout(new BorderLayout(8, 0));
+        statPanel.setBackground(new Color(0x3a, 0x2c, 0x1e));
+        statPanel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        statPanel.setMaximumSize(new Dimension(MENU_PANEL_WIDTH, 70));
+        statPanel.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+        statDieLabel = new JLabel();
+        statDieLabel.setPreferredSize(new Dimension(DIE_SIZE, DIE_SIZE));
+        statPanel.add(statDieLabel, BorderLayout.WEST);
+        statTextLabel = new JLabel();
+        statTextLabel.setForeground(Color.WHITE);
+        statTextLabel.setVerticalAlignment(SwingConstants.TOP);
+        statPanel.add(statTextLabel, BorderLayout.CENTER);
+        side.add(statPanel);
+        side.add(Box.createVerticalStrut(14));
 
-        pane.add(actButton,      Integer.valueOf(LAYER_MENU));
-        pane.add(rehearseButton, Integer.valueOf(LAYER_MENU));
-        pane.add(moveButton,     Integer.valueOf(LAYER_MENU));
+        menuPrompt = new JLabel("Welcome");
+        menuPrompt.setForeground(Color.WHITE);
+        menuPrompt.setFont(menuPrompt.getFont().deriveFont(Font.BOLD, 13f));
+        menuPrompt.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+        side.add(menuPrompt);
+        side.add(Box.createVerticalStrut(8));
+
+        menuButtons = new JPanel();
+        menuButtons.setLayout(new BoxLayout(menuButtons, BoxLayout.Y_AXIS));
+        menuButtons.setBackground(new Color(0x2b, 0x20, 0x16));
+        menuButtons.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+        side.add(menuButtons);
+        side.add(Box.createVerticalStrut(16));
+
+        messageArea = new javax.swing.JTextArea();
+        messageArea.setEditable(false);
+        messageArea.setLineWrap(true);
+        messageArea.setWrapStyleWord(true);
+        messageArea.setBackground(new Color(0x3a, 0x2c, 0x1e));
+        messageArea.setForeground(new Color(0xcc, 0xbb, 0x99));
+        messageArea.setFont(messageArea.getFont().deriveFont(12f));
+        messageArea.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        messageArea.setAlignmentX(JLabel.LEFT_ALIGNMENT);
+        messageArea.setMaximumSize(new Dimension(MENU_PANEL_WIDTH, 200));
+        side.add(messageArea);
+        side.add(Box.createVerticalGlue());
+
+        add(side, BorderLayout.EAST);
+
+        pack();
+        setLocationRelativeTo(null);
     }
 
-    private JButton makeButton(String text, int x, int y) {
-        JButton button = new JButton(text);
-        button.setBackground(Color.white);
-        button.setBounds(x, y, 100, 20);
-        button.addMouseListener(new BoardMouseListener());
-        return button;
+    public void setDayText(String text) {
+        dayLabel.setText(text);
     }
 
-    public JButton getActButton()      { return actButton; }
-    public JButton getRehearseButton() { return rehearseButton; }
-    public JButton getMoveButton()     { return moveButton; }
-    public JLayeredPane getBoardPane() { return pane; }
+    public void showMessage(String message) {
+        if (message == null) return;
+        messageArea.setText(message);
+    }
 
+    public void setPrompt(String prompt) {
+        menuPrompt.setText(prompt == null ? "" : prompt);
+    }
 
-    public class BoardMouseListener implements MouseListener {
-        public void mouseClicked(MouseEvent e)  {
-            if(e.getComponent() == actButton){
-                //return act to prompt action
-            }else if(e.getComponent() == moveButton){
-               //return move to prompt action 
-            }else if(e.getComponent() == rehearseButton){
-                //return rehearse to prompt action
+    public void setMenuOptions(String prompt, List<String> labels, Consumer<Integer> onChoice) {
+        setPrompt(prompt);
+        menuButtons.removeAll();
+        for (int i = 0; i < labels.size(); i++) {
+            final int idx = i;
+            JButton b = new JButton(labels.get(i));
+            b.setAlignmentX(JButton.LEFT_ALIGNMENT);
+            b.setMaximumSize(new Dimension(MENU_PANEL_WIDTH - 24, 30));
+            b.addActionListener(e -> onChoice.accept(idx));
+            menuButtons.add(b);
+            menuButtons.add(Box.createVerticalStrut(6));
+        }
+        menuButtons.revalidate();
+        menuButtons.repaint();
+    }
+
+    public void clearMenu() {
+        menuButtons.removeAll();
+        menuButtons.revalidate();
+        menuButtons.repaint();
+    }
+
+    public void setActivePlayer(Player p) {
+        if (p == null) {
+            statDieLabel.setIcon(null);
+            statTextLabel.setText("");
+            return;
+        }
+        statDieLabel.setIcon(loadIcon(diePath(p.getDieColor(), p.getRank()), DIE_SIZE, DIE_SIZE));
+        int chips = (p.getCurrentRole() != null) ? p.getCurrentRole().getRehearsalChips() : 0;
+        statTextLabel.setText("<html><b>" + p.getName() + "</b><br>"
+            + "Rank " + p.getRank() + " &nbsp; $" + p.getDollars()
+            + " &nbsp; " + p.getCredits() + "cr<br>"
+            + "chips: " + chips + "</html>");
+    }
+
+    public void render(GameManager model) {
+        if (model == null || model.getBoard() == null) return;
+        clearDynamic();
+        Board board = model.getBoard();
+
+        for (Set set : board.getSets()) {
+            java.awt.Rectangle a = set.getArea();
+            SceneCard card = set.getSceneCard();
+            if (card != null && a != null) {
+                String img = card.isFaceUp()
+                    ? "Cards/" + card.getImage()
+                    : "Cardback.png";
+                addLabel(cardLabels, img, a.x, a.y, a.width, a.height, LAYER_CARDS);
+            }
+            java.awt.Rectangle[] takes = set.getTakeAreas();
+            if (card != null && takes != null) {
+                int remaining = set.getShotMarkers();
+                for (int i = 0; i < takes.length && i < remaining; i++) {
+                    java.awt.Rectangle t = takes[i];
+                    addLabel(shotLabels, "shot.png", t.x, t.y, t.width, t.height, LAYER_SHOTS);
+                }
             }
         }
-        public void mousePressed(MouseEvent e)  {}
-        public void mouseReleased(MouseEvent e) {}
-        public void mouseEntered(MouseEvent e)  {}
-        public void mouseExited(MouseEvent e)   {}
-    }
-    //this will be done by the controler through the view
-    //after the move has alredy been validated and prefomed 
-    //by the game manager
-    public void movePlayer(int playNum, String location){
-        JLabel player = players[playNum];
-        switch(location){
-            case "train station":
-                player.setLocation(TRAIN_STATION_LOCATION[2], TRAIN_STATION_LOCATION[3]);
-                break;
-            case "jail":
-                player.setLocation(JAIL_LOCATION[2], JAIL_LOCATION[3]);
-                break;
-            case "main street":
-                player.setLocation(MAIN_STREET_LOCATION[2], MAIN_STREET_LOCATION[3]);
-                break;
-            case "general store":
-                player.setLocation(GENERAL_STORE_LOCATION[2], GENERAL_STORE_LOCATION[3]);
-                break;
-            case "saloon":
-                player.setLocation(SALOON_LOCATION[2], SALOON_LOCATION[3]);
-                break;
-            case "ranch":
-                player.setLocation(RANCH_LOCATION[2], RANCH_LOCATION[3]);
-                break;
-            case "bank":
-                player.setLocation(BANK_LOCATION[2], BANK_LOCATION[3]);
-                break;
-            case "secret hideout":
-                player.setLocation(SECRET_HIDEOUT_LOCATION[2], SECRET_HIDEOUT_LOCATION[3]);
-                break;
-            case "church":
-                player.setLocation(CHURCH_LOCATION[2], CHURCH_LOCATION[3]);
-                break;
-            case "hotel":
-                player.setLocation(HOTEL_LOCATION[2], HOTEL_LOCATION[3]);
-                break;
-        }
-    }
 
-    public void addPlayer(String name){
-        //name curntly doen't do anythign 
-        // but might be nessicary if we want a score board
-        char color;
-        int count = 0;
-        while(count < players.length){
-            if(players[count] == null){
-                break;
+        Player[] players = model.getPlayers();
+        if (players != null) {
+            for (Player p : players) {
+                placePlayer(p);
             }
-            count++;
         }
-        switch (count) {
-            case 0:
-                color = 'b';
-                break;
-            case 1:
-                color = 'c';
-                break;
-            case 2:
-                color = 'g';
-                break;
-            case 3:
-                color = 'o';
-                break;
-            case 4:
-                color = 'p';
-                break;
-            case 5:
-                color = 'r';
-                break;
-            case 6:
-                color = 'v';
-                break;
-            case 7:
-                color = 'w';
-                break;
-            case 8:
-                color = 'y';
-                break;
-            default:
-                color = 'b';
-        }
-        ImageIcon die = new ImageIcon("Dice\\" + color + "1.png");
-        JLabel player = new JLabel(die);
-        player.setBounds(TRAILERS_LOCATION[0], TRAILERS_LOCATION[1], die.getIconWidth(), die.getIconHeight());
-        pane.add(player, LAYER_PLAYERS);
 
+        boardPane.revalidate();
+        boardPane.repaint();
     }
 
-    public void setPlayerCount(int count){
-        players = new JLabel[count];
-    }
-    
-    public void removeSceneCard(String location){
-        switch(location){
-            case "train station":
-                pane.remove(tranStationCard);
-                break;
-            case "jail":
-                pane.remove(jailCard);
-                break;
-            case "main street":
-                pane.remove(mainStreetCard);
-                break;
-            case "general store":
-                pane.remove(generalStoreCard);
-                break;
-            case "saloon":
-                pane.remove(saloonCard);
-                break;
-            case "ranch":
-                pane.remove(ranchCard);
-                break;
-            case "bank":
-                pane.remove(bankCard);
-                break;
-            case "secret hideout":
-                pane.remove(secrectHideotCard);
-                break;
-            case "church":
-                pane.remove(churchCard);
-                break;
-            case "hotel":
-                pane.remove(hotelCard);
-                break;
+    private void placePlayer(Player p) {
+        String path = diePath(p.getDieColor(), p.getRank());
+        int x, y;
+        Role role = p.getCurrentRole();
+        if (role != null && role.getArea() != null) {
+            java.awt.Rectangle r = role.getArea();
+            if (role instanceof OnCardRole) {
+                java.awt.Rectangle cardPos = ((Set) p.getLocation()).getArea();
+                x = (cardPos != null ? cardPos.x : 0) + r.x;
+                y = (cardPos != null ? cardPos.y : 0) + r.y;
+            } else {
+                x = r.x;
+                y = r.y;
+            }
+        } else {
+            java.awt.Rectangle area = p.getLocation() != null ? p.getLocation().getArea() : null;
+            int offset = indexBump(p);
+            x = (area != null ? area.x : 0) + 8 + offset;
+            y = (area != null ? area.y : 0) + 8;
         }
-        
+        addLabel(playerLabels, path, x, y, DIE_SIZE, DIE_SIZE, LAYER_PLAYERS);
     }
 
-    public void addSceneCard(String image, String destination){
-        ImageIcon cardImage = new ImageIcon(image);
-        JLabel newCard = new JLabel(cardImage);
-        switch(destination){
-            case "train station":
-                newCard.setBounds(TRAIN_STATION_LOCATION[0], TRAIN_STATION_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                tranStationCard = newCard;
-                break;
-            case "jail":
-                newCard.setBounds(JAIL_LOCATION[0], JAIL_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                jailCard = newCard;
-                break;
-            case "main street":
-                newCard.setBounds(MAIN_STREET_LOCATION[0], MAIN_STREET_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                mainStreetCard = newCard;
-                break;
-            case "general store":
-                newCard.setBounds(GENERAL_STORE_LOCATION[0], GENERAL_STORE_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                generalStoreCard = newCard;
-                break;
-            case "saloon":
-                newCard.setBounds(SALOON_LOCATION[0], SALOON_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                saloonCard = newCard;
-                break;
-            case "ranch":
-                newCard.setBounds(RANCH_LOCATION[0], RANCH_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                ranchCard = newCard;
-                break;
-            case "bank":
-                newCard.setBounds(BANK_LOCATION[0], BANK_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                bankCard = newCard;
-                break;
-            case "secret hideout":
-                newCard.setBounds(SECRET_HIDEOUT_LOCATION[0], SECRET_HIDEOUT_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                secrectHideotCard = newCard;
-                break;
-            case "church":
-                newCard.setBounds(CHURCH_LOCATION[0], CHURCH_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                churchCard = newCard;
-                break;
-            case "hotel":
-                newCard.setBounds(HOTEL_LOCATION[0], HOTEL_LOCATION[1], 
-                    cardImage.getIconWidth(), cardImage.getIconHeight()
-                );
-                hotelCard = newCard;
-                break;
+    private int indexBump(Player p) {
+        return Math.abs(p.getName().hashCode() % 5) * 16;
+    }
+
+    private void addLabel(List<JLabel> bucket, String imgPath, int x, int y, int w, int h, int layer) {
+        ImageIcon icon = loadIcon(imgPath, w, h);
+        JLabel label = new JLabel(icon);
+        label.setBounds(x, y, w, h);
+        boardPane.add(label, Integer.valueOf(layer));
+        bucket.add(label);
+    }
+
+    private void clearDynamic() {
+        removeAll(cardLabels);
+        removeAll(shotLabels);
+        removeAll(playerLabels);
+    }
+
+    private void removeAll(List<JLabel> bucket) {
+        for (JLabel l : bucket) boardPane.remove(l);
+        bucket.clear();
+    }
+
+    private static String diePath(String color, int rank) {
+        String c = (color == null || color.isEmpty()) ? "b" : color;
+        int r = Math.max(1, Math.min(6, rank));
+        return "Dice/" + c + r + ".png";
+    }
+
+    private static ImageIcon loadIcon(String path, int w, int h) {
+        ImageIcon raw = new ImageIcon(path);
+        if (raw.getIconWidth() <= 0) {
+            return new ImageIcon();
         }
-        pane.add(newCard, LAYER_CARDS);
+        if (w <= 0 || h <= 0) return raw;
+        Image scaled = raw.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
     }
 }

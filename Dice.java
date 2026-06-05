@@ -1,9 +1,13 @@
 import java.util.Random;
 
-public class Dice{
-    private static final Random RNG = new Random();
+public class Dice {
+    private final Random rng;
 
-    public static int roll() {
-        return RNG.nextInt(6) + 1;
+    public Dice() {
+        this.rng = new Random();
+    }
+
+    public int roll() {
+        return rng.nextInt(6) + 1;
     }
 }

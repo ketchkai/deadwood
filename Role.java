@@ -4,6 +4,7 @@ public abstract class Role {
     private final String line;
     private Player occupant;
     private int rehearsalChips;
+    private java.awt.Rectangle area;
 
     public Role(String name, int rankRequired, String line) {
         this.name = name;
@@ -51,4 +52,6 @@ public abstract class Role {
     public String getLine() { return line; }
     public Player getOccupant() { return occupant; }
     public int getRehearsalChips() { return rehearsalChips; }
+    public java.awt.Rectangle getArea() { return area; }
+    public void setArea(java.awt.Rectangle area) { this.area = area; }
 }

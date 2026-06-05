@@ -10,14 +10,20 @@ public class Player {
     private boolean hasMoved;
     private boolean hasWorkedThisTurn;     // acted or rehearsed this turn; blocks both for rest of turn
     private boolean hasUpgradedThisTurn;   // upgraded this turn; only one upgrade per turn allowed
+    private final Dice dice;
 
     public Player(String name, String dieColor) {
+        this(name, dieColor, new Dice());
+    }
+
+    public Player(String name, String dieColor, Dice dice) {
         this.name = name;
         this.dieColor = dieColor;
         this.rank = 1;
         this.dollars = 0;
         this.credits = 0;
         this.currentRole = null;
+        this.dice = (dice != null) ? dice : new Dice();
     }
 
     public void move(Area area) {
@@ -60,7 +66,7 @@ public class Player {
 
         Set curSet = (Set) location;
         int budget = curSet.getSceneCard().getBudget();
-        int roll = Dice.roll();
+        int roll = dice.roll();
         int total = roll + currentRole.getRehearsalChips();
         boolean success = total >= budget;
 

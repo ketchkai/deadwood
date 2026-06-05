@@ -15,6 +15,36 @@ public class GameManager {
     private boolean dayJustEnded;
     private boolean gameEnded;
 
+    private final Dice roller;
+
+    // Observer pattern, GameManager is the Subject
+    private final java.util.List<GameObserver> observers = new java.util.ArrayList<>();
+
+    public void addObserver(GameObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(GameObserver observer) {
+        observers.remove(observer);
+    }
+
+    // notify every registered observer to refresh from current model state
+    public void notifyObservers() {
+        for (GameObserver o : observers) {
+            o.update(this);
+        }
+    }
+
+    public GameManager() {
+        this(new Dice());
+    }
+
+    public GameManager(Dice roller) {
+        this.roller = (roller != null) ? roller : new Dice();
+    }
+
     public void newGame(String[] playerNames) {
         if (playerNames == null || playerNames.length < 2 || playerNames.length > 8) {
             throw new IllegalArgumentException("Player count must be between 2 and 8.");
@@ -27,6 +57,7 @@ public class GameManager {
         gameEnded = false;
         dayJustEnded = false;
         startNewDay();
+        notifyObservers();
     }
 
     private void loadBoardAndDeck() {
@@ -49,9 +80,9 @@ public class GameManager {
 
     private void createPlayers(String[] names) {
         players = new Player[names.length];
-        String[] colors = {"red", "blue", "green", "yellow", "purple", "orange", "white", "black"};
+        char[] colors = {'b', 'c', 'g', 'o', 'p', 'r', 'v', 'y'};
         for (int i = 0; i < names.length; i++) {
-            players[i] = new Player(names[i], colors[i]);
+            players[i] = new Player(names[i], String.valueOf(colors[i]), roller);
         }
         int n = names.length;
         if (n == 5) {
@@ -71,12 +102,12 @@ public class GameManager {
             player.endTurn();  // clears hasMoved
         }
         deck.shuffle();
+        java.util.Iterator<SceneCard> it = deck.iterator();
         for (Set set : board.getSets()) {
             set.removeSceneCard();
             set.resetShotMarkers();
-            SceneCard card = deck.dealCard();
-            if (card != null) {
-                set.placeSceneCard(card);
+            if (it.hasNext()) {
+                set.placeSceneCard(it.next());
             }
         }
     }
@@ -88,6 +119,7 @@ public class GameManager {
         if (countUnwrappedScenes() <= 1) {
             endDay();
         }
+        notifyObservers();
     }
 
     private void clearRolesOnSet(Set set) {
@@ -107,7 +139,7 @@ public class GameManager {
     private int countUnwrappedScenes() {
         int count = 0;
         for (Set s : board.getSets()) {
-            if (!s.isWrapped()) count++;
+            if (s.hasActiveScene()) count++;
         }
         return count;
     }
@@ -150,7 +182,7 @@ public class GameManager {
     // roll N dice and return them sorted descending
     private int[] rollSortedDescending(int n) {
         int[] dice = new int[n];
-        for (int i = 0; i < n; i++) dice[i] = Dice.roll();
+        for (int i = 0; i < n; i++) dice[i] = roller.roll();
         // sort ascending then reverse
         java.util.Arrays.sort(dice);
         for (int i = 0, j = n - 1; i < j; i++, j--) {
@@ -192,6 +224,7 @@ public class GameManager {
             }
         }
         gameEnded = true;
+        notifyObservers();
     }
 
     // lifecycle state flags polled by Controller

@@ -16,20 +16,13 @@ After compiling, run the game with:
 
 ```
 make run
+make run-text
 ```
+You can also run directly: `java Controller` (GUI) or `java Controller text` (CLI).
 
-## Cleaning Up
+## How to Play (GUI)
+All input is via the side menu on the right. The board itself is display-only.
 
-To delete all compiled `.class` files:
-
-```
-make clean
-```
-
-## Player Actions
-
-Once the game starts, you'll interact with it by typing in commands. To see what's available at any time type:
-
-```
-help
-```
+## How to Play (CLI)
+Type commands at the `>` prompt. Type `help` for the list
+(who, players, board, move, work, act, rehearse, upgrade, end, end game).

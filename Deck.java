@@ -1,6 +1,10 @@
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 import java.util.Random;
 
-public class Deck {
+// Iterator design pattern
+// dealing the next card IS sequential traversal from the top, so exposing it as an iterator lets clients consume cards without knowing the internal array/index
+public class Deck implements Iterable<SceneCard> {
     private SceneCard[] cards;
     private int topOfDeck;
 
@@ -28,6 +32,26 @@ public class Deck {
         }
     }
 
+    // Iterator over the undealt cards, top first
+    // next() advances the same cursor dealCard() uses, so iterating deals from the deck
+    @Override
+    public Iterator<SceneCard> iterator() {
+        return new Iterator<SceneCard>() {
+            @Override
+            public boolean hasNext() {
+                return topOfDeck < cards.length;
+            }
+
+            @Override
+            public SceneCard next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException("Deck is empty");
+                }
+                return dealCard();
+            }
+        };
+    }
+
     public SceneCard[] getCards() { return cards; }
-    public void setCards(SceneCard[] cards) {this.cards = cards; }
+    public void setCards(SceneCard[] cards) { this.cards = cards; }
 }
